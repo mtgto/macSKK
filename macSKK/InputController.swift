@@ -479,12 +479,6 @@ class InputController: IMKInputController {
     #endif
 
     // MARK: -
-    private func isPrintable(_ text: String) -> Bool {
-        let printable = [CharacterSet.alphanumerics, CharacterSet.symbols, CharacterSet.punctuationCharacters]
-            .reduce(CharacterSet()) { $0.union($1) }
-        return !text.unicodeScalars.contains { !printable.contains($0) }
-    }
-
     // キー配列を設定する
     private func setCustomInputSource(textInput: any IMKTextInput) {
         if let inputSourceID = UserDefaults.app.string(forKey: UserDefaultsKeys.selectedInputSource) {
