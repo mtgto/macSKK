@@ -368,13 +368,13 @@ final class SettingsSyncTests: XCTestCase {
     }
 
     /// 同期対象のキーはすべて設定画面に反映できること
-    func testApplySyncedValueSupportsAllSyncedKeys() {
+    func testLoadValueSupportsAllSyncedKeys() {
         let preserved = preserveUserDefaults()
         defer { restoreUserDefaults(preserved) }
 
         let settingsViewModel = makeSettingsViewModel(store: FakeKeyValueStore())
         for key in SettingsSync.allSyncedKeys {
-            XCTAssertTrue(settingsViewModel.applySyncedValue(key: key), "設定 \(key) の反映方法が実装されていません")
+            XCTAssertTrue(settingsViewModel.loadValue(forKey: key), "設定 \(key) の反映方法が実装されていません")
         }
     }
 

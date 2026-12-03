@@ -138,73 +138,73 @@ final class SettingsViewModel: ObservableObject {
     /// 選択しているキー配列
     @Published var selectedInputSourceId: InputSource.ID
     /// 注釈を表示するかどうか
-    @Published var showAnnotation: Bool
+    @Published var showAnnotation: Bool = true
     /// インラインで表示する変換候補の数。
-    @Published var inlineCandidateCount: Int
+    @Published var inlineCandidateCount: Int = 3
     /// 変換候補パネルに一度に表示する変換候補の数
-    @Published var displayCandidateCount: Int
+    @Published var displayCandidateCount: Int = 9
     /// 変換候補のフォントサイズ
-    @Published var candidatesFontSize: Int
+    @Published var candidatesFontSize: Int = 13
     /// 変換候補のフォントファミリー名。空文字列のときはSystem Font
-    @Published var candidatesFontFamily: FontFamily.ID
+    @Published var candidatesFontFamily: FontFamily.ID = ""
     /// 変換候補の背景色をカスタマイズするか
-    @Published var overridesCandidatesBackgroundColor: Bool
+    @Published var overridesCandidatesBackgroundColor: Bool = false
     /// 変換候補の背景色
-    @Published var candidatesBackgroundColor: Color
+    @Published var candidatesBackgroundColor: Color = .white
     // 注釈候補のフォントファミリー名。空文字列のときはSystem Font
-    @Published var annotationFontFamily: FontFamily.ID
+    @Published var annotationFontFamily: FontFamily.ID = ""
     /// 注釈のフォントサイズ
-    @Published var annotationFontSize: Int
+    @Published var annotationFontSize: Int = 13
     /// 注釈の背景色をカスタマイズするか
-    @Published var overridesAnnotationBackgroundColor: Bool
+    @Published var overridesAnnotationBackgroundColor: Bool = false
     /// 注釈の背景色
-    @Published var annotationBackgroundColor: Color
+    @Published var annotationBackgroundColor: Color = .white
     /// ワークアラウンドが設定されたアプリケーション
-    @Published var workaroundApplications: [WorkaroundApplication]
+    @Published var workaroundApplications: [WorkaroundApplication] = []
     /// skkserv辞書設定
     @Published var skkservDictSetting: SKKServDictSetting
     /// 変換候補パネルで表示されている候補を決定するキーの集合
-    @Published var selectCandidateKeys: String
+    @Published var selectCandidateKeys: String = SelectCandidateKeys.default
     /// 一般辞書を補完で検索するか？
-    @Published var findCompletionFromAllDicts: Bool
+    @Published var findCompletionFromAllDicts: Bool = false
     /// 利用可能なキーバインディングのセットの種類
-    @Published var keyBindingSets: [KeyBindingSet]
+    @Published var keyBindingSets: [KeyBindingSet] = [KeyBindingSet.defaultKeyBindingSet]
     /// 現在選択中のキーバインディングのセット
-    @Published var selectedKeyBindingSet: KeyBindingSet
+    @Published var selectedKeyBindingSet: KeyBindingSet = KeyBindingSet.defaultKeyBindingSet
     /// Enterキーで変換候補の確定だけでなく改行も行うかどうか
-    @Published var enterNewLine: Bool
+    @Published var enterNewLine: Bool = false
     /// 補完を表示するかどうか
-    @Published var showCompletion: Bool
+    @Published var showCompletion: Bool = true
     /// 変換候補の補完を表示するかどうか。例えば "ほか" まで入力したときに "補完" と表示するか
-    @Published var showCandidateForCompletion: Bool
+    @Published var showCandidateForCompletion: Bool = true
     /// ピリオドで補完候補の最初の要素で確定するか
-    @Published var fixedCompletionByPeriod: Bool
-    @Published var systemDict: SystemDict.Kind
-    @Published var selectingBackspace: SelectingBackspace
-    @Published var period: Punctuation.Period
-    @Published var comma: Punctuation.Comma
+    @Published var fixedCompletionByPeriod: Bool = true
+    @Published var systemDict: SystemDict.Kind = .daijirin
+    @Published var selectingBackspace: SelectingBackspace = .default
+    @Published var period: Punctuation.Period = Punctuation.default.period
+    @Published var comma: Punctuation.Comma = Punctuation.default.comma
     /// プライベートモード時に変換候補にユーザー辞書を無視するかどうか
-    @Published var ignoreUserDictInPrivateMode: Bool
+    @Published var ignoreUserDictInPrivateMode: Bool = false
     /// 入力モードのモーダルを表示するかどうか
-    @Published var showInputIconModal: Bool
+    @Published var showInputIconModal: Bool = true
     /// ▽と▼を表示するか
-    @Published var showMarkedTextMarker: Bool
+    @Published var showMarkedTextMarker: Bool = true
     /// 変換候補リストの表示方向
-    @Published var candidateListDirection: CandidateListDirection
+    @Published var candidateListDirection: CandidateListDirection = .vertical
     /// 日時変換の読みリスト
-    @Published var dateYomis: [DateConversion.Yomi]
+    @Published var dateYomis: [DateConversion.Yomi] = []
     /// 日時変換の変換後のリスト。DateTimeFormatter.dateFormat互換形式。
     /// 和暦・西暦の選択用にLocaleも選択可能。曜日のためにCalendarも選択可能。
     /// 現在は localeは `"ja_JP"`, calendarは `Calender(identifier: .japanese)` 固定。
-    @Published var dateConversions: [DateConversion]
+    @Published var dateConversions: [DateConversion] = []
     /// qキーでカタカナで確定した場合に辞書に登録するか
-    @Published var registerKatakana: Bool
+    @Published var registerKatakana: Bool = false
     /// 単語登録中に先頭のスペースを無視するか
-    @Published var ignoreLeadingSpacesWhenRegistering: Bool
+    @Published var ignoreLeadingSpacesWhenRegistering: Bool = true
     /// 単語登録中に空文字列で前候補キーもしくはバックスペースキーで候補選択に戻るか
-    @Published var backToSelectingFromRegistering: Bool
+    @Published var backToSelectingFromRegistering: Bool = false
     /// 辞書登録時にタブキーで読みの文字列を補完するか
-    @Published var yomiCompletionByTabInRegistering: Bool
+    @Published var yomiCompletionByTabInRegistering: Bool = false
     /// 利用可能なフォントファミリー
     @Published var availableFontFamilies: [FontFamily] = []
     /// 利用可能なローマ字かな変換ルール
@@ -212,11 +212,11 @@ final class SettingsViewModel: ObservableObject {
     /// 選択中のローマ字かな変換ルール。空文字列のときはデフォルト
     @Published var selectedKanaRule: Romaji.ID
     /// 入力モードごとの色セット
-    @Published var inputModeColorSets: [InputMode: InputModeColorSet]
+    @Published var inputModeColorSets: [InputMode: InputModeColorSet] = Dictionary(uniqueKeysWithValues: InputMode.allCases.map { ($0, .defaultColorSet) })
     /// skkservへの接続エラーが何回連続したら自動無効化するか
-    @Published var skkservAutoDisableThreshold: Int
+    @Published var skkservAutoDisableThreshold: Int = 3
     /// 読み入力から候補選択に切り替わるまでの時間 (ミリ秒)。最小100、最大1000、100単位
-    @Published var completionConfirmationTimeLimit: Int
+    @Published var completionConfirmationTimeLimit: Int = 500
     /// 設定をiCloudで他のMacと同期するかどうか
     @Published var syncSettingsWithiCloud: Bool
     /// iCloudで同期する設定のカテゴリ。この選択自体は同期しない。
@@ -258,82 +258,33 @@ final class SettingsViewModel: ObservableObject {
         self.dictionariesDirectoryUrl = dictionariesDirectoryUrl
         self.notifyRemoteSettingsApplied = notifyRemoteSettingsApplied
         self.notifyRemoteUserDictApplied = notifyRemoteUserDictApplied
-        if let bundleIdentifiers = UserDefaults.app.array(forKey: "directModeBundleIdentifiers") as? [String] {
-            directModeApplications = bundleIdentifiers.map { DirectModeApplication(bundleIdentifier: $0) }
-        }
         if let selectedInputSourceId = UserDefaults.app.string(forKey: UserDefaultsKeys.selectedInputSource) {
             self.selectedInputSourceId = selectedInputSourceId
         } else {
             selectedInputSourceId = InputSource.defaultInputSourceId
         }
-        showAnnotation = UserDefaults.app.bool(forKey: UserDefaultsKeys.showAnnotation)
-        inlineCandidateCount = UserDefaults.app.integer(forKey: UserDefaultsKeys.inlineCandidateCount)
-        displayCandidateCount = UserDefaults.app.integer(forKey: UserDefaultsKeys.displayCandidateCount)
-        candidatesFontSize = UserDefaults.app.integer(forKey: UserDefaultsKeys.candidatesFontSize)
-        candidatesFontFamily = UserDefaults.app.string(forKey: UserDefaultsKeys.candidatesFontFamily) ?? ""
-        overridesCandidatesBackgroundColor = UserDefaults.app.bool(forKey: UserDefaultsKeys.overridesCandidatesBackgroundColor)
-        if let serializedCandidatesBackgroundColor = UserDefaults.app.string(forKey: UserDefaultsKeys.candidatesBackgroundColor),
-           let candidatesBackgroundColor = ColorEncoding.decode(serializedCandidatesBackgroundColor) {
-            self.candidatesBackgroundColor = candidatesBackgroundColor
-        } else {
-            logger.error("設定candidatesBackgroundColorをデコードできません")
-            candidatesBackgroundColor = .white
-            overridesCandidatesBackgroundColor = false
-        }
-        annotationFontSize = UserDefaults.app.integer(forKey: UserDefaultsKeys.annotationFontSize)
-        annotationFontFamily = UserDefaults.app.string(forKey: UserDefaultsKeys.annotationFontFamily) ?? ""
-        overridesAnnotationBackgroundColor = UserDefaults.app.bool(forKey: UserDefaultsKeys.overridesAnnotationBackgroundColor)
-        if let serializedAnnotationBackgroundColor = UserDefaults.app.string(forKey: UserDefaultsKeys.annotationBackgroundColor), let annotationBackgroundColor = ColorEncoding.decode(serializedAnnotationBackgroundColor) {
-            self.annotationBackgroundColor = annotationBackgroundColor
-        } else {
-            logger.error("設定annotationBackgroundColorをデコードできません")
-            annotationBackgroundColor = .white
-            overridesAnnotationBackgroundColor = false
-        }
-        findCompletionFromAllDicts = UserDefaults.app.bool(forKey: UserDefaultsKeys.findCompletionFromAllDicts)
-        workaroundApplications = Self.loadWorkaroundApplications()
         guard let skkservDictSettingDict = UserDefaults.app.dictionary(forKey: UserDefaultsKeys.skkservClient),
         let skkservDictSetting = SKKServDictSetting(skkservDictSettingDict) else {
             fatalError("skkservClientの設定がありません")
         }
         self.skkservDictSetting = skkservDictSetting
-
-        let keyBindingSets = Self.loadKeyBindingSets()
-        let selectedKeyBindingSetId = UserDefaults.app.string(forKey: UserDefaultsKeys.selectedKeyBindingSetId) ?? KeyBindingSet.defaultId
-        self.keyBindingSets = keyBindingSets
-        self.selectedKeyBindingSet = keyBindingSets.first(where: { $0.id == selectedKeyBindingSetId }) ?? KeyBindingSet.defaultKeyBindingSet
-        if let systemDictId = UserDefaults.app.string(forKey: UserDefaultsKeys.systemDict), let systemDict = SystemDict.Kind(rawValue: systemDictId) {
-            self.systemDict = systemDict
-        } else {
-            self.systemDict = .daijirin
-        }
-
-        selectCandidateKeys = SelectCandidateKeys.sanitize(UserDefaults.app.string(forKey: UserDefaultsKeys.selectCandidateKeys))
-        enterNewLine = UserDefaults.app.bool(forKey: UserDefaultsKeys.enterNewLine)
-        showCompletion = UserDefaults.app.bool(forKey: UserDefaultsKeys.showCompletion)
-        showCandidateForCompletion = UserDefaults.app.bool(forKey: UserDefaultsKeys.showCandidateForCompletion)
-        fixedCompletionByPeriod = UserDefaults.app.bool(forKey: UserDefaultsKeys.fixedCompletionByPeriod)
-        registerKatakana = UserDefaults.app.bool(forKey: UserDefaultsKeys.registerKatakana)
-        ignoreLeadingSpacesWhenRegistering = UserDefaults.app.bool(forKey: UserDefaultsKeys.ignoreLeadingSpacesWhenRegistering)
-        backToSelectingFromRegistering = UserDefaults.app.bool(forKey: UserDefaultsKeys.backToSelectingFromRegistering)
-        yomiCompletionByTabInRegistering = UserDefaults.app.bool(forKey: UserDefaultsKeys.yomiCompletionByTabInRegistering)
-        selectingBackspace = SelectingBackspace(rawValue: UserDefaults.app.integer(forKey: UserDefaultsKeys.selectingBackspace)) ?? SelectingBackspace.default
-        comma = Punctuation.Comma(rawValue: UserDefaults.app.integer(forKey: UserDefaultsKeys.punctuation)) ?? .default
-        period = Punctuation.Period(rawValue: UserDefaults.app.integer(forKey: UserDefaultsKeys.punctuation)) ?? .default
-        ignoreUserDictInPrivateMode = UserDefaults.app.bool(forKey: UserDefaultsKeys.ignoreUserDictInPrivateMode)
-        showInputIconModal = UserDefaults.app.bool(forKey: UserDefaultsKeys.showInputModePanel)
-        showMarkedTextMarker = UserDefaults.app.bool(forKey: UserDefaultsKeys.showsMarkedTextMarker)
-        candidateListDirection = CandidateListDirection(rawValue: UserDefaults.app.integer(forKey: UserDefaultsKeys.candidateListDirection)) ?? .vertical
-        (dateYomis, dateConversions) = Self.loadDateConversions()
         selectedKanaRule = UserDefaults.app.string(forKey: UserDefaultsKeys.kanaRule) ?? ""
-        skkservAutoDisableThreshold = UserDefaults.app.integer(forKey: UserDefaultsKeys.skkservAutoDisableThreshold)
-        completionConfirmationTimeLimit = UserDefaults.app.integer(forKey: UserDefaultsKeys.completionConfirmationTimeLimit)
         syncSettingsWithiCloud = UserDefaults.app.bool(forKey: UserDefaultsKeys.syncSettingsWithiCloud)
         syncedSettingsCategories = Self.loadSyncedSettingsCategories()
         syncUserDictWithiCloud = UserDefaults.app.bool(forKey: UserDefaultsKeys.syncUserDictWithiCloud)
 
-        let inputModeColorSets = Self.loadInputModeColorSets()
-        self.inputModeColorSets = inputModeColorSets
+        for key in SettingsSync.allSyncedKeys {
+            loadValue(forKey: key)
+        }
+        // 背景色をデコードできないときは上書きしない
+        if UserDefaults.app.string(forKey: UserDefaultsKeys.candidatesBackgroundColor).flatMap(ColorEncoding.decode) == nil {
+            logger.error("設定candidatesBackgroundColorをデコードできません")
+            overridesCandidatesBackgroundColor = false
+        }
+        if UserDefaults.app.string(forKey: UserDefaultsKeys.annotationBackgroundColor).flatMap(ColorEncoding.decode) == nil {
+            logger.error("設定annotationBackgroundColorをデコードできません")
+            overridesAnnotationBackgroundColor = false
+        }
 
         // 利用可能なフォント名をバックグラウンドスレッドで取得
         Task(priority: .background) {
@@ -1055,15 +1006,16 @@ final class SettingsViewModel: ObservableObject {
     }
 
     /**
-     * iCloudから取り込んだ設定をUserDefaultsから読み直して反映する。
+     * UserDefaultsから設定を読み込んでプロパティに反映する。起動時とiCloudから設定を取り込んだときに呼ばれる。
      *
      * 値の保存とGlobalへの反映は各プロパティのsinkが行うため、ここではプロパティの更新だけを行う。
-     * ``SettingsSync/syncedKeys`` のキーはすべて扱うこと。
+     * 保存された値が不正なときはプロパティを変更しない。
+     * ``SettingsSync/allSyncedKeys`` のキーはすべて扱うこと。
      *
      * - Returns: 反映方法が実装されているキーならtrue
      */
     @discardableResult
-    func applySyncedValue(key: String) -> Bool {
+    func loadValue(forKey key: String) -> Bool {
         switch key {
         case UserDefaultsKeys.showAnnotation:
             showAnnotation = UserDefaults.app.bool(forKey: key)
@@ -1143,7 +1095,7 @@ final class SettingsViewModel: ObservableObject {
             if let selectedKeyBindingSet = keyBindingSets.first(where: { $0.id == selectedKeyBindingSetId }) {
                 self.selectedKeyBindingSet = selectedKeyBindingSet
             } else {
-                logger.log("iCloudから取り込んだキーバインド \(selectedKeyBindingSetId, privacy: .public) が見つかりません")
+                logger.log("キーバインド \(selectedKeyBindingSetId, privacy: .public) が見つかりません")
             }
         case UserDefaultsKeys.dateConversions:
             (dateYomis, dateConversions) = Self.loadDateConversions()
@@ -1164,7 +1116,7 @@ final class SettingsViewModel: ObservableObject {
         case UserDefaultsKeys.skkservAutoDisableThreshold:
             skkservAutoDisableThreshold = UserDefaults.app.integer(forKey: key)
         default:
-            logger.error("iCloudから取り込んだ設定 \(key, privacy: .public) の反映方法が実装されていません")
+            logger.error("設定 \(key, privacy: .public) の読み込み方法が実装されていません")
             return false
         }
         return true
@@ -1235,18 +1187,6 @@ final class SettingsViewModel: ObservableObject {
         notifyRemoteSettingsApplied = { _ in }
         notifyRemoteUserDictApplied = { _ in }
         selectedInputSourceId = InputSource.defaultInputSourceId
-        showAnnotation = true
-        inlineCandidateCount = 3
-        displayCandidateCount = 9
-        workaroundApplications = []
-        candidatesFontSize = 13
-        candidatesFontFamily = ""
-        overridesCandidatesBackgroundColor = false
-        candidatesBackgroundColor = .blue
-        annotationFontSize = 13
-        annotationFontFamily = ""
-        overridesAnnotationBackgroundColor = false
-        annotationBackgroundColor = .blue
         skkservDictSetting = SKKServDictSetting(
             enabled: true,
             address: "127.0.0.1",
@@ -1255,26 +1195,6 @@ final class SettingsViewModel: ObservableObject {
             responseEncoding: .japaneseEUC,
             saveToUserDict: true,
             enableCompletion: false)
-        selectCandidateKeys = SelectCandidateKeys.default
-        findCompletionFromAllDicts = false
-        keyBindingSets = [KeyBindingSet.defaultKeyBindingSet]
-        selectedKeyBindingSet = KeyBindingSet.defaultKeyBindingSet
-        enterNewLine = false
-        showCompletion = true
-        showCandidateForCompletion = true
-        fixedCompletionByPeriod = true
-        registerKatakana = false
-        ignoreLeadingSpacesWhenRegistering = true
-        backToSelectingFromRegistering = false
-        yomiCompletionByTabInRegistering = false
-        systemDict = .daijirin
-        selectingBackspace = SelectingBackspace.default
-        comma = Punctuation.default.comma
-        period = Punctuation.default.period
-        ignoreUserDictInPrivateMode = false
-        showInputIconModal = true
-        showMarkedTextMarker = true
-        candidateListDirection = .vertical
         dateYomis = [
             DateConversion.Yomi(yomi: "today", relative: .now),
             DateConversion.Yomi(yomi: "tomorrow", relative: .tomorrow),
@@ -1285,9 +1205,6 @@ final class SettingsViewModel: ObservableObject {
             DateConversion(format: "Gy年M月d日(E)", locale: .jaJP, calendar: .japanese),
         ]
         selectedKanaRule = ""
-        inputModeColorSets = Dictionary(uniqueKeysWithValues: InputMode.allCases.map { ($0, .defaultColorSet) })
-        skkservAutoDisableThreshold = 3
-        completionConfirmationTimeLimit = 500
         syncSettingsWithiCloud = false
         syncedSettingsCategories = Set(SettingsSync.Category.allCases)
         syncUserDictWithiCloud = false

@@ -403,7 +403,7 @@ final class SettingsSync {
             defaults.set(value, forKey: key)
             // 先にsnapshotを更新することでiCloudへの送り返しを防ぐ
             snapshot[key] = value
-            settingsViewModel?.applySyncedValue(key: key)
+            settingsViewModel?.loadValue(forKey: key)
             if let category = categories.first(where: { $0.keys.contains(key) }) {
                 appliedCategories.insert(category)
             }
