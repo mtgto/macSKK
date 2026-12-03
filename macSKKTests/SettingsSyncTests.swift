@@ -222,6 +222,26 @@ final class SettingsSyncTests: XCTestCase {
         XCTAssertEqual(settingsViewModel.selectedKeyBindingSet.id, KeyBindingSet.defaultId)
     }
 
+    /// 起動後に選び直したキーバインドのセットが、セットの一覧を変更しても使われ続けること
+    func testKeyBindingSetsChangeKeepsSelectedKeyBindingSet() {
+        let preserved = preserveUserDefaults()
+        defer { restoreUserDefaults(preserved) }
+
+        let keyBindingSets = ["A", "B", "C"].map { KeyBindingSet(id: $0, values: KeyBinding.defaultKeyBindingSettings) }
+        UserDefaults.app.set(keyBindingSets.map { $0.encode() }, forKey: UserDefaultsKeys.keyBindingSets)
+        UserDefaults.app.set("A", forKey: UserDefaultsKeys.selectedKeyBindingSetId)
+        let settingsViewModel = makeSettingsViewModel(store: FakeKeyValueStore(), categories: nil)
+        XCTAssertEqual(Global.keyBinding.id, "A")
+
+        settingsViewModel.selectedKeyBindingSet = settingsViewModel.keyBindingSets.first { $0.id == "B" }!
+        XCTAssertEqual(Global.keyBinding.id, "B")
+        // 選択中ではないセットを一覧から削除する
+        settingsViewModel.keyBindingSets.removeAll { $0.id == "C" }
+
+        XCTAssertEqual(settingsViewModel.selectedKeyBindingSet.id, "B")
+        XCTAssertEqual(Global.keyBinding.id, "B")
+    }
+
     /// 保存されていた選択キーが不正なときは起動時にデフォルト値になること
     func testInvalidSelectCandidateKeysInUserDefaultsFallsBackToDefault() {
         let preserved = preserveUserDefaults()

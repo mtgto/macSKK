@@ -683,11 +683,11 @@ final class SettingsViewModel: ObservableObject {
             logger.log("一般の辞書を使って補完するかを\(findCompletionFromAllDicts)に変更しました")
         }.store(in: &cancellables)
 
-        $keyBindingSets.dropFirst().sink { keyBindingSets in
+        $keyBindingSets.dropFirst().sink { [weak self] keyBindingSets in
             // デフォルトのキーバインド以外をUserDefaultsに保存する
             UserDefaults.app.set(keyBindingSets.filter({ $0.id != KeyBindingSet.defaultId }).map { $0.encode() },
                                       forKey: UserDefaultsKeys.keyBindingSets)
-            Global.keyBinding = keyBindingSets.first { $0.id == selectedKeyBindingSetId } ?? KeyBindingSet.defaultKeyBindingSet
+            Global.keyBinding = keyBindingSets.first { $0.id == self?.selectedKeyBindingSet.id } ?? KeyBindingSet.defaultKeyBindingSet
         }.store(in: &cancellables)
 
         $selectedKeyBindingSet.dropFirst().sink { selectedKeyBindingSet in
