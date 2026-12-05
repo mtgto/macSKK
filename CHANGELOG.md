@@ -1,4 +1,13 @@
 # CHANGELOG
+## v2.23.1 (2026-12-05)
+
+- Bump actions/create-github-app-token from 3.3.0 to 3.4.0 in the github-actions group (#551)
+- actions.lockの検証をgh-actions-lockのverify actionで行う (#553)
+- actions/checkoutの認証情報を残さないようにし、ワークフローの権限を最小にする (#554)
+- 読み込み専用辞書で注釈の辞書名を変換候補ごとに持たないようにしてメモリ使用量を減らす (#552)
+- ▽▼を表示しないときにExcelで2打鍵のかなが次のキーで消えるのを修正 (#556)
+- インストーラーのライセンス同意画面をなくし、welcomeでライセンスの場所を案内する (#557)
+
 ## v2.23.0 (2026-11-15)
 
 - 動作確認用にDevelopment署名・公証なしのインストーラを作るdev-pkgターゲットを追加する (#531)
