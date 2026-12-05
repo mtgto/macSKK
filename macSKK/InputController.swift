@@ -109,7 +109,7 @@ class InputController: IMKInputController {
                     let attributedText = markedText.attributedString(showMarker)
                     let cursorRange: NSRange = markedText.cursorRange(showMarker) ?? Self.notFoundRange
                     // Thingsのメモ欄などで最初の一文字をShift押しながら入力すると "▽あ" が直接入力されてしまうことがあるのを回避するワークグラウンド
-                    if case .markerCompose = markedText.elements.first, markedText.elements.count == 2,
+                    if showMarker, case .markerCompose = markedText.elements.first, markedText.elements.count == 2,
                        case let .plain(text) = markedText.elements[1], text.count == 1 {
                         textInput.setMarkedText(NSAttributedString(MarkedText([.markerCompose]).attributedString(showMarker)),
                                                 selectionRange: cursorRange,
