@@ -35,7 +35,7 @@ struct macSKKApp: App {
     /// ユニットテスト実行時はnil
     private let server: IMKServer?
     @ObservedObject var settingsViewModel: SettingsViewModel
-    private let settingsWindowController: NSWindowController
+    private let settingsWindowController: SettingsWindowController
     /// SKK辞書を配置するディレクトリ
     /// "~/Library/Containers/net.mtgto.inputmethod.macSKK/Data/Documents/Dictionaries"
     private let dictionariesDirectoryUrl: URL
@@ -59,7 +59,6 @@ struct macSKKApp: App {
                 create: false
             ).appendingPathComponent("Dictionaries")
             let settingsViewModel = try SettingsViewModel(dictionariesDirectoryUrl: dictionariesDirectoryUrl)
-            let settingsWindow = SettingsWindow(settingsViewModel: settingsViewModel)
             Global.privateMode.send(UserDefaults.app.bool(forKey: UserDefaultsKeys.privateMode))
             Global.showMarkedTextMarker = UserDefaults.app.bool(forKey: UserDefaultsKeys.showsMarkedTextMarker)
 
@@ -69,9 +68,8 @@ struct macSKKApp: App {
                                              ignoreUserDictInPrivateMode: Global.ignoreUserDictInPrivateMode,
                                              dateYomis: settingsViewModel.dateYomis,
                                              dateConversions: settingsViewModel.dateConversions)
-            settingsWindowController = NSWindowController(window: settingsWindow)
             self.settingsViewModel = settingsViewModel
-            settingsWindowController.windowFrameAutosaveName = "Settings"
+            settingsWindowController = SettingsWindowController(settingsViewModel: settingsViewModel)
         } catch {
             fatalError("辞書設定でエラーが発生しました: \(error)")
         }
@@ -382,8 +380,9 @@ struct macSKKApp: App {
     private func setupSettingsNotification() {
         Task {
             for await notification in NotificationCenter.default.notifications(named: notificationNameOpenSettings) {
-                settingsWindowController.showWindow(notification.object)
+                // アプリが非アクティブなまま表示するとキーウィンドウにならないので先にアクティブにする
                 NSApp.activate(ignoringOtherApps: true)
+                settingsWindowController.showWindow(notification.object)
             }
         }
     }

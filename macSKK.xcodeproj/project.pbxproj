@@ -151,6 +151,7 @@
 		CEA0C37F30A5E118001AF9B3 /* SelectCandidateKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA0C37E30A5E118001AF9B3 /* SelectCandidateKeys.swift */; };
 		CEA0C38130A5E118001AF9B3 /* SelectCandidateKeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA0C38030A5E118001AF9B3 /* SelectCandidateKeysView.swift */; };
 		CEA0C38330A5E118001AF9B3 /* SelectCandidateKeysTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA0C38230A5E118001AF9B3 /* SelectCandidateKeysTests.swift */; };
+		CEA0C39130A5E118001AF9B3 /* SettingsWindowControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA0C39030A5E118001AF9B3 /* SettingsWindowControllerTests.swift */; };
 		CEA253942E228E2000618E64 /* SKKServDictSettingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA253932E228E2000618E64 /* SKKServDictSettingTests.swift */; };
 		CEA253962E2290AC00618E64 /* SKKServDictSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA253952E2290AC00618E64 /* SKKServDictSetting.swift */; };
 		CEA253982E23AB7600618E64 /* DictSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA253972E23AB7600618E64 /* DictSetting.swift */; };
@@ -400,6 +401,7 @@
 		CEA0C37E30A5E118001AF9B3 /* SelectCandidateKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectCandidateKeys.swift; sourceTree = "<group>"; };
 		CEA0C38030A5E118001AF9B3 /* SelectCandidateKeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectCandidateKeysView.swift; sourceTree = "<group>"; };
 		CEA0C38230A5E118001AF9B3 /* SelectCandidateKeysTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectCandidateKeysTests.swift; sourceTree = "<group>"; };
+		CEA0C39030A5E118001AF9B3 /* SettingsWindowControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowControllerTests.swift; sourceTree = "<group>"; };
 		CEA253932E228E2000618E64 /* SKKServDictSettingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SKKServDictSettingTests.swift; sourceTree = "<group>"; };
 		CEA253952E2290AC00618E64 /* SKKServDictSetting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SKKServDictSetting.swift; sourceTree = "<group>"; };
 		CEA253972E23AB7600618E64 /* DictSetting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictSetting.swift; sourceTree = "<group>"; };
@@ -726,6 +728,7 @@
 				CE420SYNC2F00000100000003 /* SettingsSyncTests.swift */,
 				CEA253932E228E2000618E64 /* SKKServDictSettingTests.swift */,
 				CEAB00002E228E2000618E64 /* SKKServDestinationTests.swift */,
+				CEA0C39030A5E118001AF9B3 /* SettingsWindowControllerTests.swift */,
 				CE06CA332AAC199500E80E5E /* UserDict+Utilities.swift */,
 				CEE9FA65309A0CE700267A6D /* FileCoordinator+Utilities.swift */,
 				CE39FA942BEB942B00E293F0 /* Character+KeyCode.swift */,
@@ -1272,6 +1275,7 @@
 				CE06CA342AAC199500E80E5E /* UserDict+Utilities.swift in Sources */,
 				CE84A3E9295DA504009394C4 /* RomajiTests.swift in Sources */,
 				CEA0C38330A5E118001AF9B3 /* SelectCandidateKeysTests.swift in Sources */,
+				CEA0C39130A5E118001AF9B3 /* SettingsWindowControllerTests.swift in Sources */,
 				CE4CB5CE2AD55DF90046FA34 /* NumberEntryTests.swift in Sources */,
 				CE49A2782C19E07800D53CFE /* KeyBindingSetTests.swift in Sources */,
 				CEA253942E228E2000618E64 /* SKKServDictSettingTests.swift in Sources */,

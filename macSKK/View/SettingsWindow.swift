@@ -14,3 +14,37 @@ class SettingsWindow: NSWindow {
         center()
     }
 }
+
+/// 設定ウィンドウは表示するときに作り、閉じたら破棄する。
+/// SwiftUIの設定画面は数十MBのメモリを使うので、表示していない間は持たないようにする。
+class SettingsWindowController: NSWindowController, NSWindowDelegate {
+    private let settingsViewModel: SettingsViewModel
+
+    init(settingsViewModel: SettingsViewModel) {
+        self.settingsViewModel = settingsViewModel
+        super.init(window: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func showWindow(_ sender: Any?) {
+        guard window == nil else {
+            super.showWindow(sender)
+            return
+        }
+        let window = SettingsWindow(settingsViewModel: settingsViewModel)
+        window.delegate = self
+        self.window = window
+        super.showWindow(sender)
+        // SwiftUIがウィンドウの大きさを決めたあとでないと位置が正しく復元されないので、表示してから設定する
+        window.setFrameAutosaveName("Settings")
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        // NSWindowControllerはcontentViewControllerをウィンドウとは別に保持するので両方外す
+        contentViewController = nil
+        window = nil
+    }
+}
