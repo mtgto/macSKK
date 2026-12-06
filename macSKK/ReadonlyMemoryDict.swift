@@ -12,7 +12,8 @@ import Foundation
  * 文字列は検索で必要になったときにバイト列から作る。
  *
  * 読みは昇順に並べて二分探索する。送りなし・送りありの読みは同じテーブルに持つ。
- * 読みの比較は `Dictionary` のキーの同一性と揃えるため `String` の `<` (正規等価) を使う。
+ * 読みは読み込むときにNFCにそろえ、引く読みもNFCにそろえてからUTF-8のバイト列のまま比べる。
+ * NFCどうしなら、バイト列の比較は `String` の比較 (正規等価) と同じ結果になる。
  * エントリの追加・削除はできない。
  */
 struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
@@ -52,7 +53,7 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
             if let entry = Entry(line: line, dictId: dictName) {
                 // 空文字列への変換候補をもつ場合、entry.candidatesは空になっているのでスキップする
                 if !entry.candidates.isEmpty {
-                    entries.append((yomi: entry.yomi, words: entry.candidates))
+                    entries.append((yomi: Self.normalized(entry.yomi), words: entry.candidates))
                 }
             } else {
                 failedEntryCount += 1
@@ -64,7 +65,8 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
 
     /// - Parameter dictName: 注釈に表示する辞書名。`entries` の変換候補の注釈の ``Annotation/dictId`` は使わず、この辞書名に置き換える
     init(entries: [String: [Word]], dictName: String = "", saveToUserDict: Bool = true) {
-        self.init(table: Self.makeTable(entries: entries.map { (yomi: $0.key, words: $0.value) }), dictName: dictName, failedEntryCount: 0, saveToUserDict: saveToUserDict)
+        self.init(table: Self.makeTable(entries: entries.map { (yomi: Self.normalized($0.key), words: $0.value) }),
+                  dictName: dictName, failedEntryCount: 0, saveToUserDict: saveToUserDict)
     }
 
     /// JSON形式の辞書用。
@@ -75,8 +77,8 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
     ///
     /// - Parameter dictName: 注釈に表示する辞書名。変換候補の注釈の ``Annotation/dictId`` は使わず、この辞書名に置き換える
     init(okuriAriEntries: [String: [Word]], okuriNashiEntries: [String: [Word]], dictName: String = "", saveToUserDict: Bool = true) {
-        let entries = okuriAriEntries.map { (yomi: $0.key, words: $0.value) }
-            + okuriNashiEntries.filter { okuriAriEntries[$0.key] == nil }.map { (yomi: $0.key, words: $0.value) }
+        let entries = okuriAriEntries.map { (yomi: Self.normalized($0.key), words: $0.value) }
+            + okuriNashiEntries.filter { okuriAriEntries[$0.key] == nil }.map { (yomi: Self.normalized($0.key), words: $0.value) }
         self.init(table: Self.makeTable(entries: entries), dictName: dictName, failedEntryCount: 0, saveToUserDict: saveToUserDict)
     }
 
@@ -96,12 +98,48 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
     private static let okuriSeparator: UInt8 = 0xFE
     private static let annotationSeparator: UInt8 = 0xFF
 
-    /// 登場順のエントリからテーブルを組み立てる。
+    /// NFCにそろえた、UTF-8が連続した `String` を返す
+    private nonisolated static func normalized(_ string: String) -> String {
+        var normalized = string.precomposedStringWithCanonicalMapping
+        // NSString由来だとwithUTF8のたびに変換が入るので、Swiftの文字列にしておく
+        normalized.makeContiguousUTF8()
+        return normalized
+    }
+
+    /// `string` のUTF-8を `Span` で渡す
+    ///
+    /// NOTE: `String.utf8.span` はmacOS 26以降なので、それまではポインタから作る。
+    private nonisolated static func withUTF8Span<R>(of string: String, _ body: (Span<UInt8>) -> R) -> R {
+        var string = string
+        return string.withUTF8 { body(Span(_unsafeElements: $0)) }
+    }
+
+    /// ``bytes`` を `Span` で渡す
+    ///
+    /// NOTE: `Array.span` はmacOS 26以降なので、それまではポインタから作る。
+    private nonisolated func withBytesSpan<R>(_ body: (Span<UInt8>) -> R) -> R {
+        bytes.withUnsafeBufferPointer { body(Span(_unsafeElements: $0)) }
+    }
+
+    /// UTF-8のバイト列を辞書順に比べ、`lhs` が小さければ負、等しければ0、大きければ正を返す
+    private nonisolated static func compare(_ lhs: Span<UInt8>, _ rhs: Span<UInt8>) -> Int {
+        for index in 0..<min(lhs.count, rhs.count) where lhs[index] != rhs[index] {
+            return Int(lhs[index]) - Int(rhs[index])
+        }
+        return lhs.count - rhs.count
+    }
+
+    private nonisolated static func compare(_ lhs: String, _ rhs: String) -> Int {
+        withUTF8Span(of: lhs) { lhs in withUTF8Span(of: rhs) { rhs in compare(lhs, rhs) } }
+    }
+
+    /// 登場順のエントリからテーブルを組み立てる。読みはNFCにそろえておくこと。
     ///
     /// 読みでソートし (ソート済みならそのまま)、同じ読みが複数あれば候補を登場順に連結する。
+    /// 検索と同じ順序にするため、読みはUTF-8のバイト列で比べる。
     private static func makeTable(entries: [(yomi: String, words: [Word])]) -> Table {
         var isSorted = true
-        for i in entries.indices.dropFirst() where entries[i].yomi < entries[i - 1].yomi {
+        for i in entries.indices.dropFirst() where compare(entries[i].yomi, entries[i - 1].yomi) < 0 {
             isSorted = false
             break
         }
@@ -111,13 +149,13 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
         } else {
             // 同じ読みの登場順を保つため元の添字をタイブレークにする
             order = entries.indices.sorted { lhs, rhs in
-                let (l, r) = (entries[lhs].yomi, entries[rhs].yomi)
-                return l < r || (!(r < l) && lhs < rhs)
+                let result = compare(entries[lhs].yomi, entries[rhs].yomi)
+                return result < 0 || (result == 0 && lhs < rhs)
             }
         }
-        // 直前と同じ読み (正規等価) なら同じエントリとして候補を連結する。先頭は必ず新しい読み
+        // 直前と同じ読みなら同じエントリとして候補を連結する。先頭は必ず新しい読み
         let isNewKey = order.indices.map { position in
-            position == 0 || entries[order[position - 1]].yomi < entries[order[position]].yomi
+            position == 0 || compare(entries[order[position - 1]].yomi, entries[order[position]].yomi) < 0
         }
 
         // 倍々で伸ばすと必要量の最大2倍近く確保されるので、先に大きさを数えてぴったり確保する
@@ -187,25 +225,36 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
         String(decoding: bytes[range], as: UTF8.self)
     }
 
-    /// `index` 番目の読み
-    private nonisolated func key(at index: Int) -> String {
-        string(Int(keyStarts[index])..<Int(keyStarts[index + 1]))
+    /// `index` 番目の読みの ``bytes`` での範囲
+    ///
+    /// NOTE: `Span` を返すメソッドは書けないので、範囲を返して呼び出し側で `extracting(_:)` する。
+    private nonisolated func keyRange(at index: Int) -> Range<Int> {
+        Int(keyStarts[index])..<Int(keyStarts[index + 1])
     }
 
-    /// 読みに対応する変換候補を二分探索で返す。見つからなければnilを返す。
-    nonisolated func words(of yomi: String) -> [Word]? {
-        var low = 0
+    /// `index` 番目の読み
+    private nonisolated func key(at index: Int) -> String {
+        string(keyRange(at: index))
+    }
+
+    /// `start` 番目以降の読みを二分探索し、`predicate` を満たさない最初の添字を返す。
+    /// `predicate` は読みの順に、満たすものが先に並んでいること。
+    ///
+    /// - Parameter bytes: ``bytes`` の `Span`
+    private nonisolated func partitionIndex(from start: Int,
+                                            in bytes: Span<UInt8>,
+                                            where predicate: (Span<UInt8>) -> Bool) -> Int {
+        var low = start
         var high = entryCount
         while low < high {
             let mid = low + (high - low) / 2
-            if key(at: mid) < yomi {
+            if predicate(bytes.extracting(keyRange(at: mid))) {
                 low = mid + 1
             } else {
                 high = mid
             }
         }
-        guard low < entryCount, !(yomi < key(at: low)) else { return nil }
-        return words(at: low)
+        return low
     }
 
     /// `index` 番目の読みの変換候補
@@ -231,6 +280,18 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
         }
         let annotation = annotationStart.map { Annotation(dictId: dictName, text: string($0..<end)) }
         return Word(string(start..<wordEnd), okuri: okuri, annotation: annotation)
+    }
+
+    // MARK: SearchableDict
+    /// 読みに対応する変換候補を二分探索で返す。見つからなければnilを返す。
+    nonisolated func words(of yomi: String) -> [Word]? {
+        let index: Int? = Self.withUTF8Span(of: Self.normalized(yomi)) { query in
+            withBytesSpan { bytes in
+                let index = partitionIndex(from: 0, in: bytes) { Self.compare($0, query) < 0 }
+                return index < entryCount && Self.compare(bytes.extracting(keyRange(at: index)), query) == 0 ? index : nil
+            }
+        }
+        return index.map(words(at:))
     }
 
     // MARK: DictProtocol
@@ -270,30 +331,17 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
         if prefix.isEmpty {
             return []
         }
-        // 二分探索で始点と終点を見つける
-        var low = 0
-        var high = entryCount
-        while low < high {
-            let mid = low + (high - low) / 2
-            if key(at: mid) <= prefix {
-                low = mid + 1
-            } else {
-                high = mid
+        // 二分探索で始点 (prefixより大きい最初の読み) と終点 (prefixで始まらない最初の読み) を見つける
+        let range = Self.withUTF8Span(of: Self.normalized(prefix)) { query in
+            withBytesSpan { bytes in
+                let lowerBound = partitionIndex(from: 0, in: bytes) { Self.compare($0, query) <= 0 }
+                let upperBound = partitionIndex(from: lowerBound, in: bytes) { key in
+                    key.count >= query.count && Self.compare(key.extracting(..<query.count), query) == 0
+                }
+                return lowerBound..<upperBound
             }
         }
-
-        var upperBound = entryCount
-        var lowerBound = low
-        while lowerBound < upperBound {
-            let mid = lowerBound + (upperBound - lowerBound) / 2
-            if key(at: mid).hasPrefix(prefix) {
-                lowerBound = mid + 1
-            } else {
-                upperBound = mid
-            }
-        }
-
-        return (low..<upperBound).map(key(at:)).filter({ !$0.contains("#") && !$0.isOkuriAri })
+        return range.map(key(at:)).filter({ !$0.contains("#") && !$0.isOkuriAri })
     }
 }
 

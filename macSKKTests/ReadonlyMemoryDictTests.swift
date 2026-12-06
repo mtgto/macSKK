@@ -226,6 +226,13 @@ final class ReadonlyMemoryDictTests: XCTestCase {
         XCTAssertEqual(dict.refer("\(nfc)k", option: nil).map(\.word), ["書"])
     }
 
+    func testFindCompletionsWithCanonicallyEquivalentPrefix() {
+        // 読みも引く読みもNFCにそろえるので、NFDのprefixでもNFCの読みを補完できる
+        let dict = ReadonlyMemoryDict(entries: ["\u{304C}\u{3063}\u{3053}\u{3046}": [Word("学校")]])
+        XCTAssertEqual(dict.findCompletions(prefix: "\u{304B}\u{3099}"), ["\u{304C}\u{3063}\u{3053}\u{3046}"])
+        XCTAssertEqual(dict.findCompletions(prefix: "\u{304C}"), ["\u{304C}\u{3063}\u{3053}\u{3046}"])
+    }
+
     func testReferMissingYomi() {
         let dict = ReadonlyMemoryDict(entries: ["あ": [Word("阿")], "い": [Word("胃")], "あr": [Word("有")]])
         XCTAssertEqual(dict.refer("う", option: nil), [])
