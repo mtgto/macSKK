@@ -145,6 +145,22 @@ final class ReadonlyMemoryDictTests: XCTestCase {
                        Annotation(dictId: "dict", text: "stomach"), "with(saveToUserDict:)でも辞書名を引き継ぐ")
     }
 
+    func testWordsWithOkuriAndAnnotation() {
+        // 送り仮名・注釈のありなし、空文字列の組み合わせがそのまま返る
+        let words: [Word] = [
+            Word("多"),
+            Word("多", okuri: "く"),
+            Word("多", annotation: Annotation(dictId: "dict", text: "many")),
+            Word("多", okuri: "く", annotation: Annotation(dictId: "dict", text: "many")),
+            Word("多", okuri: ""),
+            Word("多", annotation: Annotation(dictId: "dict", text: "")),
+            Word("多", okuri: "", annotation: Annotation(dictId: "dict", text: "")),
+        ]
+        let dict = ReadonlyMemoryDict(entries: ["おおk": words, "": [Word("空")]], dictName: "dict")
+        XCTAssertEqual(dict.refer("おおk", option: nil), words)
+        XCTAssertEqual(dict.refer("", option: nil), [Word("空")], "空文字列の読みも引ける")
+    }
+
     func testAnnotationUsesDictNameWithOkuriAriNashiEntries() {
         let dict = ReadonlyMemoryDict(okuriAriEntries: ["あr": [Word("有", annotation: Annotation(dictId: "other", text: "exist"))]],
                                       okuriNashiEntries: ["え": [Word("絵", annotation: Annotation(dictId: "other", text: "picture"))]],

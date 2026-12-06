@@ -6,23 +6,28 @@ import Foundation
  * 読み込み専用の実ファイルをもたないSKK辞書。
  *
  * SKK-JISYO.Lのような大きな辞書を少ないメモリで持つために、
- * 読みでソート済みのキー配列と平坦化した変換候補の配列でエントリを持つ。
- * `[String: [Word]]` に比べてハッシュテーブルと読みごとの配列のオーバーヘッドがないぶんメモリ効率がよい。
- * 送りなし・送りありの読みは同じテーブルに持つ。
+ * 読みと変換候補の文字列をUTF-8で1本のバイト列 ``bytes`` に詰め、それぞれの位置だけを `UInt32` の配列で持つ。
+ * 読みや変換候補ごとに `String` を持つと、1つあたり16バイトの本体に加えて長い文字列はヒープ確保が必要になるため、
+ * テキストそのものより入れ物のほうが大きくなる。
+ * 文字列は検索で必要になったときにバイト列から作る。
+ *
+ * 読みは昇順に並べて二分探索する。送りなし・送りありの読みは同じテーブルに持つ。
  * 読みの比較は `Dictionary` のキーの同一性と揃えるため `String` の `<` (正規等価) を使う。
  * エントリの追加・削除はできない。
  */
 struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
-    /// 読みの昇順。重複なし
-    private let keys: [String]
-    /// `keys[i]` の候補は `words[starts[i]..<starts[i+1]]`。`starts.count == keys.count + 1`
+    /// 読みと変換候補のUTF-8を連結したもの。前半にすべての読み、後半にすべての変換候補を置く
     ///
-    /// `words` は全読みの候補を連結した1本の配列なので、読みごとの候補の範囲をここで持つ。
-    /// 読みごとの `[Word]` (`[[Word]]`) にしないのは、配列ごとのヒープ確保のオーバーヘッドを避けるため。
-    /// 4バイトの `UInt32` なので `words` の要素数は `UInt32.max` 以下に限られる。
+    /// 変換候補は `変換候補 [0xFE 送り仮名] [0xFF 注釈]` の形で持つ。
+    /// 0xFE, 0xFF はUTF-8に現れないバイトなので区切りに使える。
+    /// 送り仮名・注釈がないときは区切りごと省き、空文字列のときは区切りだけを置く。
+    private let bytes: [UInt8]
+    /// `i` 番目の読みは `bytes[keyStarts[i]..<keyStarts[i+1]]`。`keyStarts.count == entryCount + 1`
+    private let keyStarts: [UInt32]
+    /// `i` 番目の読みの変換候補は `starts[i]..<starts[i+1]` 番目の変換候補。`starts.count == entryCount + 1`
     private let starts: [UInt32]
-    /// 全読みの変換候補を `keys` の順に連結したもの。読みごとの範囲は `starts` で引く
-    private let words: [CompactWord]
+    /// `j` 番目の変換候補は `bytes[wordStarts[j]..<wordStarts[j+1]]`。`wordStarts.count == 変換候補の総数 + 1`
+    private let wordStarts: [UInt32]
     /// 注釈に表示する辞書名。変換候補を返すときに ``Annotation/dictId`` にする
     private let dictName: String
     /**
@@ -75,17 +80,21 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
         self.init(table: Self.makeTable(entries: entries), dictName: dictName, failedEntryCount: 0, saveToUserDict: saveToUserDict)
     }
 
-    /// ``keys``, ``starts``, ``words`` の組。
-    private typealias Table = (keys: [String], starts: [UInt32], words: [CompactWord])
+    /// ``bytes``, ``keyStarts``, ``starts``, ``wordStarts`` の組。
+    private typealias Table = (bytes: [UInt8], keyStarts: [UInt32], starts: [UInt32], wordStarts: [UInt32])
 
     private init(table: Table, dictName: String, failedEntryCount: Int, saveToUserDict: Bool) {
-        self.keys = table.keys
+        self.bytes = table.bytes
+        self.keyStarts = table.keyStarts
         self.starts = table.starts
-        self.words = table.words
+        self.wordStarts = table.wordStarts
         self.dictName = dictName
         self.failedEntryCount = failedEntryCount
         self.saveToUserDict = saveToUserDict
     }
+
+    private static let okuriSeparator: UInt8 = 0xFE
+    private static let annotationSeparator: UInt8 = 0xFF
 
     /// 登場順のエントリからテーブルを組み立てる。
     ///
@@ -106,59 +115,129 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
                 return l < r || (!(r < l) && lhs < rhs)
             }
         }
-        var keys: [String] = []
-        var starts: [UInt32] = []
-        var words: [CompactWord] = []
-        // 倍々で伸ばすと必要量の最大2倍近く確保されるので、候補の総数ぶんだけ確保する
-        words.reserveCapacity(entries.reduce(0) { $0 + $1.words.count })
-        for index in order {
-            let entry = entries[index]
-            // 先頭のキーは必ず新規、以降は直前のキーと同じ(正規等価)なら連結する
-            if keys.isEmpty || keys[keys.count - 1] < entry.yomi {
-                keys.append(entry.yomi)
-                starts.append(UInt32(words.count))
-            }
-            words.append(contentsOf: entry.words.map(CompactWord.init))
+        // 直前と同じ読み (正規等価) なら同じエントリとして候補を連結する。先頭は必ず新しい読み
+        let isNewKey = order.indices.map { position in
+            position == 0 || entries[order[position - 1]].yomi < entries[order[position]].yomi
         }
-        starts.append(UInt32(words.count))
-        return (keys: keys, starts: starts, words: words)
+
+        // 倍々で伸ばすと必要量の最大2倍近く確保されるので、先に大きさを数えてぴったり確保する
+        var byteCount = 0
+        var keyCount = 0
+        var wordCount = 0
+        for (position, index) in order.enumerated() {
+            if isNewKey[position] {
+                byteCount += entries[index].yomi.utf8.count
+                keyCount += 1
+            }
+            for word in entries[index].words {
+                byteCount += word.word.utf8.count
+                byteCount += word.okuri.map { $0.utf8.count + 1 } ?? 0
+                byteCount += word.annotation.map { $0.text.utf8.count + 1 } ?? 0
+            }
+            wordCount += entries[index].words.count
+        }
+        precondition(byteCount <= UInt32.max, "辞書が大きすぎます")
+
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(byteCount)
+        var keyStarts: [UInt32] = []
+        keyStarts.reserveCapacity(keyCount + 1)
+        var starts: [UInt32] = []
+        starts.reserveCapacity(keyCount + 1)
+        var wordStarts: [UInt32] = []
+        wordStarts.reserveCapacity(wordCount + 1)
+        // 読みの終わりを次の読みの始まりで表すため、読みをすべて詰めてから変換候補を詰める
+        for (position, index) in order.enumerated() where isNewKey[position] {
+            keyStarts.append(UInt32(bytes.count))
+            bytes.append(contentsOf: entries[index].yomi.utf8)
+        }
+        keyStarts.append(UInt32(bytes.count))
+        for (position, index) in order.enumerated() {
+            if isNewKey[position] {
+                starts.append(UInt32(wordStarts.count))
+            }
+            for word in entries[index].words {
+                wordStarts.append(UInt32(bytes.count))
+                bytes.append(contentsOf: word.word.utf8)
+                if let okuri = word.okuri {
+                    bytes.append(okuriSeparator)
+                    bytes.append(contentsOf: okuri.utf8)
+                }
+                if let annotation = word.annotation {
+                    bytes.append(annotationSeparator)
+                    bytes.append(contentsOf: annotation.text.utf8)
+                }
+            }
+        }
+        starts.append(UInt32(wordStarts.count))
+        wordStarts.append(UInt32(bytes.count))
+        return (bytes: bytes, keyStarts: keyStarts, starts: starts, wordStarts: wordStarts)
     }
 
-    nonisolated var entryCount: Int { keys.count }
+    nonisolated var entryCount: Int { keyStarts.count - 1 }
 
     nonisolated func with(saveToUserDict: Bool) -> ReadonlyMemoryDict {
-        ReadonlyMemoryDict(table: (keys: keys, starts: starts, words: words),
+        ReadonlyMemoryDict(table: (bytes: bytes, keyStarts: keyStarts, starts: starts, wordStarts: wordStarts),
                            dictName: dictName,
                            failedEntryCount: failedEntryCount,
                            saveToUserDict: saveToUserDict)
     }
 
+    private nonisolated func string(_ range: Range<Int>) -> String {
+        String(decoding: bytes[range], as: UTF8.self)
+    }
+
+    /// `index` 番目の読み
+    private nonisolated func key(at index: Int) -> String {
+        string(Int(keyStarts[index])..<Int(keyStarts[index + 1]))
+    }
+
     /// 読みに対応する変換候補を二分探索で返す。見つからなければnilを返す。
     nonisolated func words(of yomi: String) -> [Word]? {
         var low = 0
-        var high = keys.count
+        var high = entryCount
         while low < high {
             let mid = low + (high - low) / 2
-            if keys[mid] < yomi {
+            if key(at: mid) < yomi {
                 low = mid + 1
             } else {
                 high = mid
             }
         }
-        guard low < keys.count, !(yomi < keys[low]) else { return nil }
+        guard low < entryCount, !(yomi < key(at: low)) else { return nil }
         return words(at: low)
     }
 
+    /// `index` 番目の読みの変換候補
     private nonisolated func words(at index: Int) -> [Word] {
-        words[Int(starts[index])..<Int(starts[index + 1])].map { $0.word(dictName: dictName) }
+        (Int(starts[index])..<Int(starts[index + 1])).map(word(at:))
+    }
+
+    /// `index` 番目の変換候補
+    private nonisolated func word(at index: Int) -> Word {
+        let end = Int(wordStarts[index + 1])
+        let start = Int(wordStarts[index])
+        let wordEnd = bytes[start..<end].firstIndex { $0 >= Self.okuriSeparator } ?? end
+        var okuri: String?
+        var annotationStart: Int?
+        if wordEnd < end {
+            if bytes[wordEnd] == Self.okuriSeparator {
+                let okuriEnd = bytes[(wordEnd + 1)..<end].firstIndex(of: Self.annotationSeparator) ?? end
+                okuri = string((wordEnd + 1)..<okuriEnd)
+                annotationStart = okuriEnd < end ? okuriEnd + 1 : nil
+            } else {
+                annotationStart = wordEnd + 1
+            }
+        }
+        let annotation = annotationStart.map { Annotation(dictId: dictName, text: string($0..<end)) }
+        return Word(string(start..<wordEnd), okuri: okuri, annotation: annotation)
     }
 
     // MARK: DictProtocol
     nonisolated func reverseRefer(_ word: String) -> String? {
         // NOTE: 全探索のうえ、読みごとに `words(at:)` で候補の `Array` を作るため、辞書全体では読みの数だけヒープ確保が発生する。
-        // `words[starts[index]..<starts[index + 1]]` のスライスのまま探索すれば確保を避けられる。
-        for index in keys.indices where words(at: index).contains(where: { $0.word == word }) {
-            return keys[index]
+        for index in 0..<entryCount where words(at: index).contains(where: { $0.word == word }) {
+            return key(at: index)
         }
         return nil
     }
@@ -193,28 +272,28 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
         }
         // 二分探索で始点と終点を見つける
         var low = 0
-        var high = keys.count
+        var high = entryCount
         while low < high {
             let mid = low + (high - low) / 2
-            if keys[mid] <= prefix {
+            if key(at: mid) <= prefix {
                 low = mid + 1
             } else {
                 high = mid
             }
         }
 
-        var upperBound = keys.count
+        var upperBound = entryCount
         var lowerBound = low
         while lowerBound < upperBound {
             let mid = lowerBound + (upperBound - lowerBound) / 2
-            if keys[mid].hasPrefix(prefix) {
+            if key(at: mid).hasPrefix(prefix) {
                 lowerBound = mid + 1
             } else {
                 upperBound = mid
             }
         }
 
-        return keys[low..<upperBound].filter({ !$0.contains("#") && !$0.isOkuriAri })
+        return (low..<upperBound).map(key(at:)).filter({ !$0.contains("#") && !$0.isOkuriAri })
     }
 }
 
@@ -225,41 +304,15 @@ extension ReadonlyMemoryDict {
     /// 呼ぶたびに組み立てるので、検索には使わないこと。本番コードでは使わない。
     var entries: [String: [Word]] {
         var entries: [String: [Word]] = Dictionary(minimumCapacity: entryCount)
-        for index in keys.indices {
-            entries[keys[index]] = words(at: index)
+        for index in 0..<entryCount {
+            entries[key(at: index)] = words(at: index)
         }
         return entries
     }
 
     /// 重複を含まない送りなしの読みの配列。辞書順。本番コードでは使わない。
-    var okuriNashiYomis: [String] { keys.filter { !$0.isOkuriAri } }
+    var okuriNashiYomis: [String] { (0..<entryCount).map(key(at:)).filter { !$0.isOkuriAri } }
 
     /// 重複を含まない送りありの読みの配列。辞書順。本番コードでは使わない。
-    var okuriAriYomis: [String] { keys.filter { $0.isOkuriAri } }
-}
-
-extension ReadonlyMemoryDict {
-    /**
-     * 読み込み専用辞書の変換候補。
-     *
-     * ``Word`` から注釈の辞書名 (``Annotation/dictId``) を除いたもの。
-     * 辞書名は辞書の中で共通なので、変換候補ごとに持たずに ``ReadonlyMemoryDict`` が1つだけ持つ。
-     */
-    private struct CompactWord: Sendable {
-        let word: Word.Word
-        let okuri: String?
-        /// 注釈の本文
-        let annotationText: String?
-
-        init(_ word: Word) {
-            self.word = word.word
-            self.okuri = word.okuri
-            self.annotationText = word.annotation?.text
-        }
-
-        /// 注釈の辞書名を付けて ``Word`` に戻す
-        func word(dictName: String) -> Word {
-            Word(word, okuri: okuri, annotation: annotationText.map { Annotation(dictId: dictName, text: $0) })
-        }
-    }
+    var okuriAriYomis: [String] { (0..<entryCount).map(key(at:)).filter { $0.isOkuriAri } }
 }
