@@ -35,7 +35,7 @@ struct macSKKApp: App {
     /// ユニットテスト実行時はnil
     private let server: IMKServer?
     @ObservedObject var settingsViewModel: SettingsViewModel
-    private let settingsWindowController: SettingsWindowController
+    private let settingsWindowOpener: SettingsWindowOpener
     /// SKK辞書を配置するディレクトリ
     /// "~/Library/Containers/net.mtgto.inputmethod.macSKK/Data/Documents/Dictionaries"
     private let dictionariesDirectoryUrl: URL
@@ -69,7 +69,7 @@ struct macSKKApp: App {
                                              dateYomis: settingsViewModel.dateYomis,
                                              dateConversions: settingsViewModel.dateConversions)
             self.settingsViewModel = settingsViewModel
-            settingsWindowController = SettingsWindowController(settingsViewModel: settingsViewModel)
+            settingsWindowOpener = SettingsWindowOpener(settingsViewModel: settingsViewModel)
         } catch {
             fatalError("辞書設定でエラーが発生しました: \(error)")
         }
@@ -379,10 +379,10 @@ struct macSKKApp: App {
 
     private func setupSettingsNotification() {
         Task {
-            for await notification in NotificationCenter.default.notifications(named: notificationNameOpenSettings) {
+            for await _ in NotificationCenter.default.notifications(named: notificationNameOpenSettings) {
                 // アプリが非アクティブなまま表示するとキーウィンドウにならないので先にアクティブにする
                 NSApp.activate(ignoringOtherApps: true)
-                settingsWindowController.showWindow(notification.object)
+                settingsWindowOpener.open()
             }
         }
     }

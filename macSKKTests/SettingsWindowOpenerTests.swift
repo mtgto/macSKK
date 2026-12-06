@@ -5,30 +5,37 @@ import XCTest
 @testable import macSKK
 
 @MainActor
-final class SettingsWindowControllerTests: XCTestCase {
+final class SettingsWindowOpenerTests: XCTestCase {
     func testWindowAndContentAreReleasedAfterClose() throws {
-        let controller = SettingsWindowController(settingsViewModel: try SettingsViewModel())
+        let opener = SettingsWindowOpener(settingsViewModel: try SettingsViewModel())
         weak var closedWindow: NSWindow?
         weak var closedContent: NSViewController?
         autoreleasepool {
-            controller.showWindow(nil)
-            closedWindow = controller.window
-            closedContent = controller.window?.contentViewController
-            controller.window?.performClose(nil)
+            opener.open()
+            closedWindow = opener.window
+            closedContent = opener.window?.contentViewController
+            opener.window?.performClose(nil)
         }
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
         XCTAssertNil(closedWindow)
         XCTAssertNil(closedContent)
 
-        controller.showWindow(nil)
-        XCTAssertNotNil(controller.window?.contentViewController)
-        controller.window?.close()
+        opener.open()
+        XCTAssertNotNil(opener.window?.contentViewController)
+        opener.window?.close()
+    }
+
+    func testOpenTwiceReusesWindow() throws {
+        let opener = SettingsWindowOpener(settingsViewModel: try SettingsViewModel())
+        opener.open()
+        let window = opener.window
+        opener.open()
+        XCTAssertTrue(opener.window === window)
+        opener.window?.close()
     }
 
     func testWindowIsCenteredHorizontally() throws {
         let window = SettingsWindow(settingsViewModel: try SettingsViewModel())
-        // NSWindowControllerを通さないので、閉じたときにAppKitが解放しないようにする
-        window.isReleasedWhenClosed = false
         window.makeKeyAndOrderFront(nil)
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
         let screenFrame = try XCTUnwrap(window.screen?.visibleFrame)
@@ -37,22 +44,22 @@ final class SettingsWindowControllerTests: XCTestCase {
     }
 
     func testWindowFrameIsRestoredAfterReopen() throws {
-        let controller = SettingsWindowController(settingsViewModel: try SettingsViewModel())
+        let opener = SettingsWindowOpener(settingsViewModel: try SettingsViewModel())
         weak var closedWindow: NSWindow?
         var closedFrame = NSRect.zero
         autoreleasepool {
-            controller.showWindow(nil)
-            controller.window?.setFrameOrigin(NSPoint(x: 123, y: 700))
+            opener.open()
+            opener.window?.setFrameOrigin(NSPoint(x: 123, y: 700))
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
-            closedFrame = controller.window!.frame
-            closedWindow = controller.window
-            controller.window?.performClose(nil)
+            closedFrame = opener.window!.frame
+            closedWindow = opener.window
+            opener.window?.performClose(nil)
         }
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
         XCTAssertNil(closedWindow)
 
-        controller.showWindow(nil)
-        XCTAssertEqual(controller.window?.frame, closedFrame)
-        controller.window?.close()
+        opener.open()
+        XCTAssertEqual(opener.window?.frame, closedFrame)
+        opener.window?.close()
     }
 }
