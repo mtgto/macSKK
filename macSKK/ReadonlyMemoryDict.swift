@@ -21,7 +21,7 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
     ///
     /// 変換候補は `変換候補 [0xFE 送り仮名] [0xFF 注釈]` の形で持つ。
     /// 0xFE, 0xFF はUTF-8に現れないバイトなので区切りに使える。
-    /// 送り仮名・注釈がないときは区切りごと省き、空文字列のときは区切りだけを置く。
+    /// 送り仮名・注釈がないときは区切りごと省き、注釈が空文字列のときは区切りだけを置く。
     private let bytes: [UInt8]
     /// `i` 番目の読みは `bytes[keyStarts[i]..<keyStarts[i+1]]`。`keyStarts.count == entryCount + 1`
     private let keyStarts: [UInt32]

@@ -114,6 +114,7 @@
 		CE49A27C2C26F61700D53CFE /* KeyBindingInputsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE49A27B2C26F61700D53CFE /* KeyBindingInputsView.swift */; };
 		CE4CB5CC2AD557D90046FA34 /* NumberEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE4CB5CB2AD557D90046FA34 /* NumberEntry.swift */; };
 		CE4CB5CE2AD55DF90046FA34 /* NumberEntryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE4CB5CD2AD55DF90046FA34 /* NumberEntryTests.swift */; };
+		CE530BD630C59060005A1605 /* WordTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE530BD530C59060005A1605 /* WordTests.swift */; };
 		CE53D8CA2D7D8BF30013806A /* release.json in Resources */ = {isa = PBXBuildFile; fileRef = CE53D8C92D7D8BED0013806A /* release.json */; };
 		CE5EB6AD2AAC0DE000389B98 /* FileDict.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5EB6AC2AAC0DE000389B98 /* FileDict.swift */; };
 		CE5EB6AF2AAC0DEB00389B98 /* MemoryDict.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE5EB6AE2AAC0DEB00389B98 /* MemoryDict.swift */; };
@@ -361,6 +362,7 @@
 		CE49A27B2C26F61700D53CFE /* KeyBindingInputsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyBindingInputsView.swift; sourceTree = "<group>"; };
 		CE4CB5CB2AD557D90046FA34 /* NumberEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberEntry.swift; sourceTree = "<group>"; };
 		CE4CB5CD2AD55DF90046FA34 /* NumberEntryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberEntryTests.swift; sourceTree = "<group>"; };
+		CE530BD530C59060005A1605 /* WordTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordTests.swift; sourceTree = "<group>"; };
 		CE53D8C92D7D8BED0013806A /* release.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = release.json; sourceTree = "<group>"; };
 		CE5EB6AC2AAC0DE000389B98 /* FileDict.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDict.swift; sourceTree = "<group>"; };
 		CE5EB6AE2AAC0DEB00389B98 /* MemoryDict.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryDict.swift; sourceTree = "<group>"; };
@@ -736,6 +738,7 @@
 				CE1E7BAA2E406B6700C2E410 /* URL+AdditionsTests.swift */,
 				CE25D7DA307A95290080B25E /* MockTextInput.swift */,
 				CEA0C38230A5E118001AF9B3 /* SelectCandidateKeysTests.swift */,
+				CE530BD530C59060005A1605 /* WordTests.swift */,
 			);
 			path = macSKKTests;
 			sourceTree = "<group>";
@@ -1288,6 +1291,7 @@
 				CE1E7BAB2E406B6700C2E410 /* URL+AdditionsTests.swift in Sources */,
 				CEF0823629685C0800646366 /* StateTests.swift in Sources */,
 				CEAC95592CF34F4100CD6D55 /* PunctuationTests.swift in Sources */,
+				CE530BD630C59060005A1605 /* WordTests.swift in Sources */,
 				CED7CA3E2A8397E4004EF988 /* UpdateCheckerTests.swift in Sources */,
 				CE8DFE092CBEAA2900A24230 /* Character+AdditionsTests.swift in Sources */,
 				CE2F3B132C030C9A00CE342B /* KeyBindingTests.swift in Sources */,

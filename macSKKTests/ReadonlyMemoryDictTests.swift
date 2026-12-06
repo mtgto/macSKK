@@ -146,15 +146,14 @@ final class ReadonlyMemoryDictTests: XCTestCase {
     }
 
     func testWordsWithOkuriAndAnnotation() {
-        // 送り仮名・注釈のありなし、空文字列の組み合わせがそのまま返る
+        // 送り仮名・注釈のありなしと、空文字列の注釈 ("多;*" のような行から作られる) の組み合わせがそのまま返る
         let words: [Word] = [
             Word("多"),
             Word("多", okuri: "く"),
             Word("多", annotation: Annotation(dictId: "dict", text: "many")),
             Word("多", okuri: "く", annotation: Annotation(dictId: "dict", text: "many")),
-            Word("多", okuri: ""),
             Word("多", annotation: Annotation(dictId: "dict", text: "")),
-            Word("多", okuri: "", annotation: Annotation(dictId: "dict", text: "")),
+            Word("多", okuri: "く", annotation: Annotation(dictId: "dict", text: "")),
         ]
         let dict = ReadonlyMemoryDict(entries: ["おおk": words, "": [Word("空")]], dictName: "dict")
         XCTAssertEqual(dict.refer("おおk", option: nil), words)
