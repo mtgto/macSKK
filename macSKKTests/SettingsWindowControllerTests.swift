@@ -25,6 +25,17 @@ final class SettingsWindowControllerTests: XCTestCase {
         controller.window?.close()
     }
 
+    func testWindowIsCenteredHorizontally() throws {
+        let window = SettingsWindow(settingsViewModel: try SettingsViewModel())
+        // NSWindowControllerを通さないので、閉じたときにAppKitが解放しないようにする
+        window.isReleasedWhenClosed = false
+        window.makeKeyAndOrderFront(nil)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
+        let screenFrame = try XCTUnwrap(window.screen?.visibleFrame)
+        XCTAssertEqual(window.frame.midX, screenFrame.midX, accuracy: 1)
+        window.close()
+    }
+
     func testWindowFrameIsRestoredAfterReopen() throws {
         let controller = SettingsWindowController(settingsViewModel: try SettingsViewModel())
         weak var closedWindow: NSWindow?

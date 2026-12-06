@@ -10,6 +10,8 @@ class SettingsWindow: NSWindow {
         let viewController = NSHostingController(rootView: rootView)
         super.init(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView, .unifiedTitleAndToolbar], backing: .buffered, defer: true)
         contentViewController = viewController
+        // NSHostingControllerは表示後に非同期で大きさを決めるので、先に大きさを決めてから中央に置く
+        setContentSize(viewController.view.fittingSize)
         isExcludedFromWindowsMenu = true
         center()
     }
