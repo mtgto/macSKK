@@ -23,6 +23,9 @@ class SettingsWindow: NSWindow {
 /// SwiftUIの設定画面は数十MBのメモリを使うので、表示していない間は持たないようにする。
 @MainActor
 final class SettingsWindowOpener: NSObject, NSWindowDelegate {
+    // ウィンドウの位置は常にUserDefaults.standardに保存されるので、ユニットテスト実行時は名前を変えて本体アプリの位置と別にしておく
+    static let frameAutosaveName: NSWindow.FrameAutosaveName = isTest() ? "SettingsTest" : "Settings"
+
     private let settingsViewModel: SettingsViewModel
     private(set) var window: SettingsWindow?
 
@@ -40,7 +43,7 @@ final class SettingsWindowOpener: NSObject, NSWindowDelegate {
         self.window = window
         window.makeKeyAndOrderFront(nil)
         // SwiftUIがウィンドウの大きさを決めたあとでないと位置が正しく復元されないので、表示してから設定する
-        window.setFrameAutosaveName("Settings")
+        window.setFrameAutosaveName(Self.frameAutosaveName)
     }
 
     func windowWillClose(_ notification: Notification) {
