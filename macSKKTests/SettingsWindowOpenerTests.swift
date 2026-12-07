@@ -6,6 +6,10 @@ import XCTest
 
 @MainActor
 final class SettingsWindowOpenerTests: XCTestCase {
+    override func tearDown() async throws {
+        NSWindow.removeFrame(usingName: SettingsWindowOpener.frameAutosaveName)
+    }
+
     func testWindowAndContentAreReleasedAfterClose() throws {
         let opener = SettingsWindowOpener(settingsViewModel: try SettingsViewModel())
         weak var closedWindow: NSWindow?
