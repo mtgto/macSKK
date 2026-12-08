@@ -41,15 +41,16 @@ struct MemoryDict: SearchableDict, DictProtocol, Sendable {
             if let entry = Entry(line: line, dictId: dictId) {
                 // 空文字列への変換候補をもつ場合、entry.candidatesは空になっているのでスキップする
                 if !entry.candidates.isEmpty {
+                    // すでに同じ読みの行があるときは1つにまとめる
                     if let candidates = dict[entry.yomi] {
-                        dict[entry.yomi] = candidates + entry.candidates
+                        dict[entry.yomi] = Self.appendingUniqueWords(candidates, entry.candidates)
                     } else {
-                        dict[entry.yomi] = entry.candidates
-                    }
-                    if entry.yomi.isOkuriAri {
-                        okuriAriYomis.append(entry.yomi)
-                    } else {
-                        okuriNashiYomis.append(entry.yomi)
+                        dict[entry.yomi] = Self.appendingUniqueWords([], entry.candidates)
+                        if entry.yomi.isOkuriAri {
+                            okuriAriYomis.append(entry.yomi)
+                        } else {
+                            okuriNashiYomis.append(entry.yomi)
+                        }
                     }
                 }
             } else {
@@ -90,6 +91,33 @@ struct MemoryDict: SearchableDict, DictProtocol, Sendable {
         self.okuriNashiYomis = okuriNashiYomis
         self.okuriAriYomis = okuriAriYomis
         self.saveToUserDict = saveToUserDict
+    }
+
+    /// wordsの末尾にnewWordsのうちまだ含まれていない変換候補を追加する。
+    ///
+    /// 変換結果・送り仮名ブロック・注釈の本文がすべて同じなら同じ変換候補とみなす。
+    /// "/テスト;注釈1/テスト;注釈2/" のように注釈だけが違う変換候補は両方残し、変換候補を引くときに注釈がまとめられる。
+    /// 注釈のない変換候補は、変換結果と送り仮名ブロックが同じ変換候補があれば追加しない。
+    /// 逆に注釈のある変換候補は、同じ変換結果で注釈のないものがあればその位置に注釈をつける。
+    private static func appendingUniqueWords(_ words: [Word], _ newWords: [Word]) -> [Word] {
+        var result = words
+        for word in newWords {
+            let sameWordIndices = result.indices.filter { result[$0].word == word.word && result[$0].okuri == word.okuri }
+            if sameWordIndices.isEmpty {
+                result.append(word)
+                continue
+            }
+            guard let annotation = word.annotation else { continue }
+            if sameWordIndices.contains(where: { result[$0].annotation?.text == annotation.text }) {
+                continue
+            }
+            if let index = sameWordIndices.first(where: { result[$0].annotation == nil }) {
+                result[index] = word
+            } else {
+                result.append(word)
+            }
+        }
+        return result
     }
 
     var entryCount: Int { return entries.count }
@@ -144,6 +172,11 @@ struct MemoryDict: SearchableDict, DictProtocol, Sendable {
     /// ユーザー辞書で最近変換したものが次回も変換候補になるように値の配列の先頭に追加する。
     /// 送り仮名ブロックが設定された変換候補は設定されてない同じ変換結果のものと共存する。
     ///
+    /// 同じ変換結果の変換候補は、注釈が違うものも含めてすべて先頭に移す。
+    /// 注釈の扱いは読み込み時と同じく ``appendingUniqueWords(_:_:)`` の規則に従う。
+    /// - 注釈が違う変換候補は置き換えずに両方残す (ddskkと同じ)
+    /// - 注釈なしで追加したときは、すでにある注釈を残す
+    ///
     /// - Parameters:
     ///   - yomi: SKK辞書の見出し。複数のひらがな、もしくは複数のひらがな + ローマ字からなる文字列
     ///   - word: SKK辞書の変換候補。
@@ -153,14 +186,10 @@ struct MemoryDict: SearchableDict, DictProtocol, Sendable {
         // 防いでいるが、念のためここでも登録を拒否する。
         guard !yomi.isEmpty else { return }
         if var words = entries[yomi] {
-            let removed: Word?
-            let index = words.firstIndex { $0.word == word.word && $0.okuri == word.okuri }
-            if let index {
-                removed = words.remove(at: index)
-            } else {
-                removed = nil
-            }
-            entries[yomi] = [Word(word.word, okuri: word.okuri, annotation: word.annotation ?? removed?.annotation)] + words
+            let isSameWord: (Word) -> Bool = { $0.word == word.word && $0.okuri == word.okuri }
+            let sameWords = words.filter(isSameWord)
+            words.removeAll(where: isSameWord)
+            entries[yomi] = Self.appendingUniqueWords([word], sameWords) + words
             if yomi.isOkuriAri {
                 if let index = okuriAriYomis.firstIndex(of: yomi) {
                     okuriAriYomis.remove(at: index)

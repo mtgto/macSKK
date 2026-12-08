@@ -67,6 +67,62 @@ class MemoryDictTests: XCTestCase {
             """
         let dict = MemoryDict(dictId: "testDict", source: source)
         XCTAssertEqual(dict.entries["あお"]?.map { $0.word }, ["青", "蒼", "碧"])
+        XCTAssertEqual(dict.okuriNashiYomis, ["あお"], "同じ読みは読みの一覧に1回だけ入る")
+    }
+
+    @MainActor func testParseDuplicatedYomiWithSameCandidates() throws {
+        // 同じ読みの行が複数あっても候補は重ならず、シリアライズすると1行になる
+        let source = """
+            ;; okuri-ari entries.
+            あr /有/[る/在/]/
+            いt /行/
+            あr /在/有/[る/在/]/
+            ;; okuri-nasi entries.
+            ああああ /テスト3/テスト2/テスト/テスト3/テスト2/テスト/
+            い /伊/
+            ああああ /テスト3/テスト2/テスト/テスト3/テスト2/テスト/
+
+            """
+        let dict = MemoryDict(dictId: "testDict", source: source)
+        XCTAssertEqual(dict.entries["ああああ"]?.map { $0.word }, ["テスト3", "テスト2", "テスト"])
+        XCTAssertEqual(dict.entries["あr"]?.map { $0.word }, ["有", "在", "在"])
+        XCTAssertEqual(dict.entries["あr"]?.map { $0.okuri }, [nil, "る", nil])
+        XCTAssertEqual(dict.okuriNashiYomis, ["い", "ああああ"], "最初に登場した位置に1回だけ入る")
+        XCTAssertEqual(dict.okuriAriYomis, ["いt", "あr"], "最初に登場した位置に1回だけ入る")
+        let expected = [
+            FileDict.headers[0],
+            FileDict.okuriAriHeader,
+            "あr /有/[る/在/]/在/",
+            "いt /行/",
+            FileDict.okuriNashiHeader,
+            "ああああ /テスト3/テスト2/テスト/",
+            "い /伊/",
+            "",
+        ].joined(separator: "\n")
+        XCTAssertEqual(dict.serialize(), expected)
+    }
+
+    @MainActor func testParseDuplicatedCandidateAnnotation() throws {
+        // 注釈だけが違う変換候補は両方残す。注釈のない変換候補は同じ変換結果で注釈のあるものにまとめる
+        let source = """
+            いぬ /犬/狗;*いぬ/犬;*かわいい/
+            いぬ /狗;*けもの/犬;*わんこ/犬/狗;*いぬ/
+            ねこ /猫;*にゃんこ/猫/
+
+            """
+        let dict = MemoryDict(dictId: "testDict", source: source)
+        XCTAssertEqual(dict.entries["いぬ"]?.map { $0.word }, ["犬", "狗", "狗", "犬"])
+        XCTAssertEqual(dict.entries["いぬ"]?.map { $0.annotation?.text }, ["かわいい", "いぬ", "けもの", "わんこ"])
+        XCTAssertEqual(dict.entries["ねこ"]?.map { $0.word }, ["猫"])
+        XCTAssertEqual(dict.entries["ねこ"]?.map { $0.annotation?.text }, ["にゃんこ"])
+        XCTAssertEqual(dict.serialize(), [
+            FileDict.headers[0],
+            FileDict.okuriAriHeader,
+            FileDict.okuriNashiHeader,
+            "いぬ /犬;かわいい/狗;いぬ/狗;けもの/犬;わんこ/",
+            "ねこ /猫;にゃんこ/",
+            "",
+        ].joined(separator: "\n"))
     }
 
     func testParseIncludingUserAnnotation() throws {
@@ -111,8 +167,17 @@ class MemoryDictTests: XCTestCase {
         dict.add(yomi: "う", word: Word("宇", annotation: nil))
         XCTAssertEqual(dict.refer("う", option: nil), [Word("宇", annotation: annotation)])
         let annotation2 = Annotation(dictId: "test2", text: "宇の注釈の更新版")
+        // 違う注釈で追加すると置き換えずに両方残す (ddskkと同じ)
         dict.add(yomi: "う", word: Word("宇", annotation: annotation2))
-        XCTAssertEqual(dict.refer("う", option: nil), [Word("宇", annotation: annotation2)])
+        XCTAssertEqual(dict.refer("う", option: nil), [Word("宇", annotation: annotation2), Word("宇", annotation: annotation)])
+        // 同じ注釈で追加しても増えない
+        dict.add(yomi: "う", word: Word("宇", annotation: annotation))
+        XCTAssertEqual(dict.refer("う", option: nil), [Word("宇", annotation: annotation), Word("宇", annotation: annotation2)])
+        // 注釈なしで追加すると、注釈違いの変換候補をまとめて先頭に移す
+        dict.add(yomi: "う", word: Word("羽"))
+        dict.add(yomi: "う", word: Word("宇"))
+        XCTAssertEqual(dict.refer("う", option: nil),
+                       [Word("宇", annotation: annotation), Word("宇", annotation: annotation2), Word("羽")])
         // 送り仮名ブロックありとなしは共存する
         dict.add(yomi: "いt", word: Word("行"))
         XCTAssertEqual(dict.refer("いt", option: nil), [Word("行")])

@@ -10,6 +10,25 @@ struct AnnotationView: View {
     @Binding var font: Font
     @Environment(\.colorScheme) var colorScheme
 
+    /// 1つの辞書の注釈
+    private struct DictAnnotations {
+        let dictId: FileDict.ID
+        var texts: [String]
+    }
+
+    /// 注釈を辞書ごとにまとめる
+    private var annotationsByDict: [DictAnnotations] {
+        var result: [DictAnnotations] = []
+        for annotation in annotations {
+            if let index = result.firstIndex(where: { $0.dictId == annotation.dictId }) {
+                result[index].texts.append(annotation.text)
+            } else {
+                result.append(DictAnnotations(dictId: annotation.dictId, texts: [annotation.text]))
+            }
+        }
+        return result
+    }
+
     var body: some View {
         VStack(alignment: .leading) {
             ScrollView {
@@ -32,16 +51,18 @@ struct AnnotationView: View {
                 }
                 HStack(alignment: .top) {
                     VStack(alignment: .leading) {
-                        ForEach(annotations, id: \.dictId) { annotation in
-                            Text(annotation.dictId)
+                        ForEach(annotationsByDict, id: \.dictId) { dictAnnotations in
+                            Text(dictAnnotations.dictId)
                                 .font(font.bold())
-                            Text(annotation.text)
-                                .textSelection(.enabled)
-                                .font(font)
-                                .foregroundColor(colorScheme == .dark ? .white : nil)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .layoutPriority(1)
-                                .padding(.leading)
+                            ForEach(Array(dictAnnotations.texts.enumerated()), id: \.offset) { _, text in
+                                Text(text)
+                                    .textSelection(.enabled)
+                                    .font(font)
+                                    .foregroundColor(colorScheme == .dark ? .white : nil)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .layoutPriority(1)
+                                    .padding(.leading)
+                            }
                         }
                     }
                     Spacer()
@@ -70,6 +91,15 @@ struct AnnotationView_Previews: PreviewProvider {
         )
         .frame(width: 300)
         .previewDisplayName("SKK辞書の注釈 + ユーザー辞書の注釈")
+        AnnotationView(
+            annotations: .constant([Annotation(dictId: "SKK-JISYO.L", text: "これは辞書の注釈です。"),
+                                    Annotation(dictId: Annotation.userDictId, text: "これはユーザー辞書の注釈です。"),
+                                    Annotation(dictId: "SKK-JISYO.L", text: "これは同じ辞書の別の注釈です。")]),
+            systemAnnotation: .constant(nil),
+            font: .constant(annotationFont)
+        )
+        .frame(width: 300)
+        .previewDisplayName("同じ辞書の複数の注釈")
         AnnotationView(
             annotations: .constant([Annotation(dictId: "SKK-JISYO.L", text: "これは辞書の注釈です。")]),
             systemAnnotation: .constant(String(repeating: "これはシステム辞書の注釈です。", count: 10)),
