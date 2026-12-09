@@ -99,12 +99,32 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
     private static let annotationSeparator: UInt8 = 0xFF
 
     /// NFCにそろえた、UTF-8が連続した `String` を返す
+    ///
+    /// SKK辞書の読みはほとんどがASCIIとひらがななので、NFCにそろえる必要がないものはそのまま使う。
     private nonisolated static func normalized(_ string: String) -> String {
+        if isKnownNFC(string) {
+            var string = string
+            string.makeContiguousUTF8()
+            return string
+        }
         var normalized = string.precomposedStringWithCanonicalMapping
         // withUTF8Span(of:) はコピーに対して withUTF8 を呼ぶため、連続していない文字列だと比べるたびに変換が入ってしまう。
         // 先に連続した状態に変換しておく。
         normalized.makeContiguousUTF8()
         return normalized
+    }
+
+    /// NFCにそろえても変わらないことが、文字の種類だけでわかるかどうか
+    ///
+    /// ASCII、ひらがな (結合用の濁点・半濁点 U+3099, U+309A を除く)、長音 "ー" だけからなる文字列は、
+    /// 分解も合成も起きないのでNFCのまま。それ以外の文字を含むときはNFCかどうかわからないので `false` を返す。
+    nonisolated static func isKnownNFC(_ string: String) -> Bool {
+        string.unicodeScalars.allSatisfy { scalar in
+            switch scalar.value {
+            case 0..<0x80, 0x3041...0x3096, 0x309B...0x309F, 0x30FC: true
+            default: false
+            }
+        }
     }
 
     /// `string` のUTF-8を `Span` で渡す

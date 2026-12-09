@@ -225,6 +225,20 @@ final class ReadonlyMemoryDictTests: XCTestCase {
         XCTAssertEqual(dict.refer("\(nfc)k", option: nil).map(\.word), ["書"])
     }
 
+    func testIsKnownNFC() {
+        XCTAssertTrue(ReadonlyMemoryDict.isKnownNFC(""))
+        XCTAssertTrue(ReadonlyMemoryDict.isKnownNFC("がっこう"))
+        XCTAssertTrue(ReadonlyMemoryDict.isKnownNFC("あr"))
+        XCTAssertTrue(ReadonlyMemoryDict.isKnownNFC("#>1"))
+        XCTAssertTrue(ReadonlyMemoryDict.isKnownNFC("らーめん"))
+        XCTAssertTrue(ReadonlyMemoryDict.isKnownNFC("う\u{309B}"), "単独の濁点 (U+309B) は合成されない")
+        XCTAssertFalse(ReadonlyMemoryDict.isKnownNFC("か\u{3099}"), "結合用の濁点は前の文字と合成される")
+        XCTAssertFalse(ReadonlyMemoryDict.isKnownNFC("は\u{309A}"), "結合用の半濁点は前の文字と合成される")
+        XCTAssertFalse(ReadonlyMemoryDict.isKnownNFC("e\u{0301}"), "ASCIIの文字でも後ろに結合文字が続くと合成される")
+        XCTAssertFalse(ReadonlyMemoryDict.isKnownNFC("カ"), "カタカナはNFCかどうかを調べない")
+        XCTAssertFalse(ReadonlyMemoryDict.isKnownNFC("漢"))
+    }
+
     func testFindCompletionsWithCanonicallyEquivalentPrefix() {
         // 読みも引く読みもNFCにそろえるので、NFDのprefixでもNFCの読みを補完できる
         let dict = ReadonlyMemoryDict(entries: ["\u{304C}\u{3063}\u{3053}\u{3046}": [Word("学校")]])
