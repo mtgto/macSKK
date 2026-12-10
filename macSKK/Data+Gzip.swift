@@ -51,4 +51,9 @@ extension Data {
             return result
         }
     }
+
+    /// gzip圧縮されていれば展開して返し、そうでなければそのまま返す
+    func gunzippedIfNeeded() throws -> Data {
+        isGzipped ? try gunzipped() : self
+    }
 }
