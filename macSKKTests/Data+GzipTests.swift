@@ -27,4 +27,16 @@ final class DataGzipTests: XCTestCase {
             XCTAssertEqual(error as? GzipError, .decompressFailed(Z_DATA_ERROR))
         }
     }
+
+    func testGunzippedIfNeeded() throws {
+        // "hello" を `gzip -n` で圧縮したもの
+        let gzipped = Data([
+            0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0xcb, 0x48,
+            0xcd, 0xc9, 0xc9, 0x07, 0x00, 0x86, 0xa6, 0x10, 0x36, 0x05, 0x00, 0x00,
+            0x00,
+        ])
+        XCTAssertEqual(try gzipped.gunzippedIfNeeded(), Data("hello".utf8))
+        let plain = Data("hello".utf8)
+        XCTAssertEqual(try plain.gunzippedIfNeeded(), plain, "gzipでなければそのまま返す")
+    }
 }

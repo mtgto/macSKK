@@ -170,7 +170,7 @@ enum FileDictType: Equatable {
                     if case .json = type {
                         let decoder = JSONDecoder()
                         decoder.keyDecodingStrategy = .convertFromSnakeCase
-                        let jisyo = try decoder.decode(JsonJisyo.self, from: try self.loadData(url))
+                        let jisyo = try decoder.decode(JsonJisyo.self, from: try Data(contentsOf: url).gunzippedIfNeeded())
                         if jisyo.version != "0.0.0" {
                             logger.warning("JSON辞書のバージョンが未対応のバージョンのため無視します")
                             throw FileDictError.decode
@@ -188,7 +188,7 @@ enum FileDictType: Equatable {
                         }
                         continuation.resume(returning: .success(content))
                     } else if case .traditional(let encoding) = type {
-                        let source = try Self.loadString(try self.loadData(url), encoding: encoding)
+                        let source = try Self.loadString(try Data(contentsOf: url).gunzippedIfNeeded(), encoding: encoding)
                         if source.isEmpty {
                             // 辞書ファイルを書き込み中に読み込んでしまった?
                             logger.warning("辞書 \(id) を読み込んだところ0バイトだったため更新を無視します")
@@ -223,12 +223,6 @@ enum FileDictType: Equatable {
             NotificationCenter.default.post(name: notificationNameFileDictStatus,
                                             object: StatusEvent(id: self.id, status: .fail(error), trigger: .load))
         }
-    }
-
-    /// ファイルを読み込み、gzip圧縮されている場合は展開して返す
-    nonisolated private func loadData(_ url: URL) throws -> Data {
-        let data = try Data(contentsOf: url)
-        return data.isGzipped ? try data.gunzipped() : data
     }
 
     nonisolated private static func loadString(_ data: Data, encoding: String.Encoding) throws -> String {
