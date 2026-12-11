@@ -10,6 +10,9 @@ hero:
       text: インストール
       link: /guide/install
     - theme: alt
+      text: 使い方
+      link: /guide/usage
+    - theme: alt
       text: GitHub
       link: https://github.com/mtgto/macSKK
 

@@ -27,6 +27,7 @@ export default defineConfig({
         text: "ガイド",
         items: [
           { text: "インストール", link: "/guide/install" },
+          { text: "使い方", link: "/guide/usage" },
           { text: "アンインストール", link: "/guide/uninstall" },
         ],
       },
