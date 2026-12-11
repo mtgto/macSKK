@@ -37,6 +37,40 @@ brew install --cask mtgto/macskk/macskk
 
 詳細は https://github.com/mtgto/homebrew-macSKK を参照してください。
 
+::: tip 署名を確認する（任意）
+macSKKのインストーラとアプリは、macSKKの作者 (mtgto) のDeveloper ID証明書で署名し、Appleの公証を受けています。公証を受けていないものや署名後に改竄されたものは、通常はmacOSが警告を出して開くのを止めます。
+
+ただし、公証は他の開発者も受けられるため、公証されていることだけでは作者が配布したものとは限りません。作者が署名したものかどうかは、ターミナルでTeam IDが **`W3A6B7FDC7`** であることを見て確認できます。
+
+インストール前に `.pkg` ファイルを確認するには、DMGをマウントして次のコマンドを実行します。パスはダウンロードしたバージョンに合わせて変更してください。
+
+```sh
+spctl -a -vv -t install /Volumes/macSKK-2.23.1/macSKK-2.23.1.pkg
+```
+
+次のように、1行目の末尾が `accepted`、`source` が `Notarized Developer ID`、`origin` の括弧内が `W3A6B7FDC7` であれば、作者が署名し、公証を受けたインストーラです。
+
+```
+/Volumes/macSKK-2.23.1/macSKK-2.23.1.pkg: accepted
+source=Notarized Developer ID
+origin=Developer ID Installer: Satoshi Gotou (W3A6B7FDC7)
+```
+
+インストール済みのアプリを確認するには、次のコマンドを実行します。「自分専用にインストール」を選んだ場合は、パスを `~/Library/Input\ Methods/macSKK.app` に変更してください。
+
+```sh
+spctl -a -vv /Library/Input\ Methods/macSKK.app
+```
+
+Appleの仕様で、Developer ID証明書にはインストーラ用 (Developer ID Installer) とアプリ用 (Developer ID Application) の2種類があります。そのためアプリの場合は、`origin` が `Developer ID Application` から始まります。括弧内のTeam IDはインストーラと同じです。
+
+```
+/Library/Input Methods/macSKK.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Satoshi Gotou (W3A6B7FDC7)
+```
+:::
+
 ## インストール後の設定
 
 ### 入力ソースの追加
