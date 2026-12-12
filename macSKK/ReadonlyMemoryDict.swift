@@ -101,7 +101,8 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
     /// NFCにそろえた、UTF-8が連続した `String` を返す
     private nonisolated static func normalized(_ string: String) -> String {
         var normalized = string.precomposedStringWithCanonicalMapping
-        // NSString由来だとwithUTF8のたびに変換が入るので、Swiftの文字列にしておく
+        // withUTF8Span(of:) はコピーに対して withUTF8 を呼ぶため、連続していない文字列だと比べるたびに変換が入ってしまう。
+        // 先に連続した状態に変換しておく。
         normalized.makeContiguousUTF8()
         return normalized
     }
@@ -111,14 +112,14 @@ struct ReadonlyMemoryDict: SearchableDict, DictProtocol, Sendable {
     /// NOTE: `String.utf8.span` はmacOS 26以降なので、それまではポインタから作る。
     private nonisolated static func withUTF8Span<R>(of string: String, _ body: (Span<UInt8>) -> R) -> R {
         var string = string
-        return string.withUTF8 { body(Span(_unsafeElements: $0)) }
+        return string.withUTF8 { body($0.span) }
     }
 
     /// ``bytes`` を `Span` で渡す
     ///
     /// NOTE: `Array.span` はmacOS 26以降なので、それまではポインタから作る。
     private nonisolated func withBytesSpan<R>(_ body: (Span<UInt8>) -> R) -> R {
-        bytes.withUnsafeBufferPointer { body(Span(_unsafeElements: $0)) }
+        bytes.withUnsafeBufferPointer { body($0.span) }
     }
 
     /// UTF-8のバイト列を辞書順に比べ、`lhs` が小さければ負、等しければ0、大きければ正を返す
