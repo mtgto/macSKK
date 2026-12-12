@@ -17,7 +17,7 @@ struct Annotation: Equatable {
 struct Word: Hashable {
     typealias Word = String
     let word: Word
-    /// 送り仮名ブロックのひらがな ("った" のように2文字以上のことがある)
+    /// 送り仮名ブロックのひらがな ("った" のように2文字以上のことがある)。送り仮名がなければnilで、空文字列にはならない
     let okuri: String?
     let annotation: Annotation?
 
