@@ -17,14 +17,15 @@ struct Annotation: Equatable {
 struct Word: Hashable {
     typealias Word = String
     let word: Word
-    /// 送り仮名ブロックのひらがな ("った" のように2文字以上のことがある)
+    /// 送り仮名ブロックのひらがな ("った" のように2文字以上のことがある)。送り仮名がなければnilで、空文字列にはならない
     let okuri: String?
     let annotation: Annotation?
 
+    /// - Parameter okuri: 送り仮名。空文字列の場合は送り仮名なし (nil) として扱う
     init(_ word: Self.Word, okuri: String? = nil, annotation: Annotation? = nil) {
         self.word = word
         self.annotation = annotation
-        self.okuri = okuri
+        self.okuri = okuri?.isEmpty == true ? nil : okuri
     }
 
     func hash(into hasher: inout Hasher) {

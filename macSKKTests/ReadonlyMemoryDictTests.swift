@@ -145,6 +145,21 @@ final class ReadonlyMemoryDictTests: XCTestCase {
                        Annotation(dictId: "dict", text: "stomach"), "with(saveToUserDict:)でも辞書名を引き継ぐ")
     }
 
+    func testWordsWithOkuriAndAnnotation() {
+        // 送り仮名・注釈のありなしと、空文字列の注釈 ("多;*" のような行から作られる) の組み合わせがそのまま返る
+        let words: [Word] = [
+            Word("多"),
+            Word("多", okuri: "く"),
+            Word("多", annotation: Annotation(dictId: "dict", text: "many")),
+            Word("多", okuri: "く", annotation: Annotation(dictId: "dict", text: "many")),
+            Word("多", annotation: Annotation(dictId: "dict", text: "")),
+            Word("多", okuri: "く", annotation: Annotation(dictId: "dict", text: "")),
+        ]
+        let dict = ReadonlyMemoryDict(entries: ["おおk": words, "": [Word("空")]], dictName: "dict")
+        XCTAssertEqual(dict.refer("おおk", option: nil), words)
+        XCTAssertEqual(dict.refer("", option: nil), [Word("空")], "空文字列の読みも引ける")
+    }
+
     func testAnnotationUsesDictNameWithOkuriAriNashiEntries() {
         let dict = ReadonlyMemoryDict(okuriAriEntries: ["あr": [Word("有", annotation: Annotation(dictId: "other", text: "exist"))]],
                                       okuriNashiEntries: ["え": [Word("絵", annotation: Annotation(dictId: "other", text: "picture"))]],
@@ -208,6 +223,27 @@ final class ReadonlyMemoryDictTests: XCTestCase {
         XCTAssertEqual(dict.refer(nfc, option: nil).map(\.word), ["蛾", "我"])
         XCTAssertEqual(dict.refer(nfd, option: nil).map(\.word), ["蛾", "我"])
         XCTAssertEqual(dict.refer("\(nfc)k", option: nil).map(\.word), ["書"])
+    }
+
+    func testIsKnownNFC() {
+        XCTAssertTrue(ReadonlyMemoryDict.isKnownNFC(""))
+        XCTAssertTrue(ReadonlyMemoryDict.isKnownNFC("がっこう"))
+        XCTAssertTrue(ReadonlyMemoryDict.isKnownNFC("あr"))
+        XCTAssertTrue(ReadonlyMemoryDict.isKnownNFC("#>1"))
+        XCTAssertTrue(ReadonlyMemoryDict.isKnownNFC("らーめん"))
+        XCTAssertTrue(ReadonlyMemoryDict.isKnownNFC("う\u{309B}"), "単独の濁点 (U+309B) は合成されない")
+        XCTAssertFalse(ReadonlyMemoryDict.isKnownNFC("か\u{3099}"), "結合用の濁点は前の文字と合成される")
+        XCTAssertFalse(ReadonlyMemoryDict.isKnownNFC("は\u{309A}"), "結合用の半濁点は前の文字と合成される")
+        XCTAssertFalse(ReadonlyMemoryDict.isKnownNFC("e\u{0301}"), "ASCIIの文字でも後ろに結合文字が続くと合成される")
+        XCTAssertFalse(ReadonlyMemoryDict.isKnownNFC("カ"), "カタカナはNFCかどうかを調べない")
+        XCTAssertFalse(ReadonlyMemoryDict.isKnownNFC("漢"))
+    }
+
+    func testFindCompletionsWithCanonicallyEquivalentPrefix() {
+        // 読みも引く読みもNFCにそろえるので、NFDのprefixでもNFCの読みを補完できる
+        let dict = ReadonlyMemoryDict(entries: ["\u{304C}\u{3063}\u{3053}\u{3046}": [Word("学校")]])
+        XCTAssertEqual(dict.findCompletions(prefix: "\u{304B}\u{3099}"), ["\u{304C}\u{3063}\u{3053}\u{3046}"])
+        XCTAssertEqual(dict.findCompletions(prefix: "\u{304C}"), ["\u{304C}\u{3063}\u{3053}\u{3046}"])
     }
 
     func testReferMissingYomi() {

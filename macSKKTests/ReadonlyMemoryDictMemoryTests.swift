@@ -26,7 +26,10 @@ import XCTest
 // 結果の読み方:
 //   - コンソールログの `MEMORY_METRIC key=value` 行
 //   - テスト結果に添付される JSON (memory-metrics.json, XCTAttachment .keepAlways)
-//   heapDeltaBytes のみ上限をassertしており、他の指標は表示のみ。
+//   retainedBytes のみ上限をassertしており、他の指標は表示のみ。
+//   - retainedBytes: 辞書を解放したときに減るヒープ。辞書そのものが持っているメモリ
+//   - heapDeltaBytes: 読み込み前後のヒープの差。読み込み中の一時的な確保の影響で数MB揺れることがある
+//   - referNanosPerCall, completionNanosPerCall: 検索1回あたりの時間
 
 class ReadonlyMemoryDictMemoryTests: XCTestCase {
     /// 全mallocゾーンの使用中バイト数の合計
@@ -54,8 +57,11 @@ class ReadonlyMemoryDictMemoryTests: XCTestCase {
         return usage.ru_maxrss
     }
 
-    /// heapDeltaBytes の上限。実測は約23.7MBで、その約1.3倍にしている。
-    private static let heapDeltaBytesUpperBound = 31_000_000
+    /// retainedBytes の上限。
+    ///
+    /// 実測は約7.8MBだが、mallocが解放済みの大きなブロックを使い回すと文字列のバイト列の確保が約9MBになり、
+    /// 約11.4MBになることがある。その約1.3倍にしている。
+    private static let retainedBytesUpperBound = 15_000_000
 
     func testLoadSKKJisyoL() throws {
         guard ProcessInfo.processInfo.environment["MACSKK_MEMORY_TEST"] == "1" else {
@@ -74,25 +80,53 @@ class ReadonlyMemoryDictMemoryTests: XCTestCase {
         }
         let heapDeltaBytes = heapInUse() - before
         withExtendedLifetime(source) {}
-        try withExtendedLifetime(dict) {
-            let loaded = try XCTUnwrap(dict)
-            let entryCount = loaded.entryCount
-            let loadMillis = elapsed.components.seconds * 1000 + elapsed.components.attoseconds / 1_000_000_000_000_000
-            let metrics: [String: Int64] = [
-                "heapDeltaBytes": Int64(heapDeltaBytes),
-                "entryCount": Int64(entryCount),
-                "loadMillis": Int64(loadMillis),
-                "peakResidentBytes": Int64(peakResidentSize()),
-            ]
-            for key in metrics.keys.sorted() {
-                print("MEMORY_METRIC \(key)=\(metrics[key]!)")
-            }
-            let attachment = XCTAttachment(data: try JSONSerialization.data(withJSONObject: metrics, options: [.sortedKeys, .prettyPrinted]),
-                                           uniformTypeIdentifier: "public.json")
-            attachment.name = "memory-metrics.json"
-            attachment.lifetime = .keepAlways
-            add(attachment)
-            XCTAssertLessThan(heapDeltaBytes, Self.heapDeltaBytesUpperBound)
+        let entryCount = try XCTUnwrap(dict).entryCount
+        let loadMillis = elapsed.components.seconds * 1000 + elapsed.components.attoseconds / 1_000_000_000_000_000
+        let (referNanos, completionNanos) = measureSearch(try XCTUnwrap(dict))
+        // 辞書の配列を共有する変数が残っていると解放されないので、dictだけが持っている状態で測る
+        let withDict = heapInUse()
+        dict = nil
+        let retainedBytes = withDict - heapInUse()
+        let metrics: [String: Int64] = [
+            "retainedBytes": Int64(retainedBytes),
+            "heapDeltaBytes": Int64(heapDeltaBytes),
+            "entryCount": Int64(entryCount),
+            "loadMillis": Int64(loadMillis),
+            "peakResidentBytes": Int64(peakResidentSize()),
+            "referNanosPerCall": referNanos,
+            "completionNanosPerCall": completionNanos,
+        ]
+        for key in metrics.keys.sorted() {
+            print("MEMORY_METRIC \(key)=\(metrics[key]!)")
         }
+        let attachment = XCTAttachment(data: try JSONSerialization.data(withJSONObject: metrics, options: [.sortedKeys, .prettyPrinted]),
+                                       uniformTypeIdentifier: "public.json")
+        attachment.name = "memory-metrics.json"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        XCTAssertLessThan(retainedBytes, Self.retainedBytesUpperBound)
+    }
+
+    /// 全読みを1回ずつ引いたときと、送りなしの読みの先頭1文字で補完したときの1回あたりの時間 (ナノ秒)
+    private func measureSearch(_ dict: ReadonlyMemoryDict) -> (refer: Int64, completion: Int64) {
+        let yomis = dict.okuriNashiYomis + dict.okuriAriYomis
+        let prefixes = Set(dict.okuriNashiYomis.map { String($0.prefix(1)) }).sorted()
+        let clock = ContinuousClock()
+        var found = 0
+        let referElapsed = clock.measure {
+            for yomi in yomis where dict.words(of: yomi) != nil {
+                found += 1
+            }
+        }
+        XCTAssertEqual(found, yomis.count)
+        let completionElapsed = clock.measure {
+            for prefix in prefixes {
+                _ = dict.findCompletions(prefix: prefix)
+            }
+        }
+        func nanosPerCall(_ duration: Duration, _ count: Int) -> Int64 {
+            (duration.components.seconds * 1_000_000_000 + duration.components.attoseconds / 1_000_000_000) / Int64(max(count, 1))
+        }
+        return (nanosPerCall(referElapsed, yomis.count), nanosPerCall(completionElapsed, prefixes.count))
     }
 }
