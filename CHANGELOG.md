@@ -1,4 +1,15 @@
 # CHANGELOG
+## v2.23.2 (2026-12-13)
+
+- 使われていない2つのヘルパーを削除する (#558)
+- Bump actions/setup-node from 7.1.0 to 7.2.0 in the github-actions group (#559)
+- 設定ウィンドウを表示するときに作り、閉じたら破棄してメモリを減らす (#560)
+- ユニットテストで設定ウィンドウの保存位置が変わらないようにする (#562)
+- ユーザー辞書で同じ読みの行を1つにまとめて読み込む (#561)
+- gzip展開でDataのスライスを受け付け、連結されたgzipはエラーにする (#566)
+- FileDictの読み込み処理でselfを捕まえないようにしてtestDeinitが不安定になるのを直す (#567)
+- 読み込み専用辞書でNFCにそろえる必要がない読みは変換を省く (#564)
+
 ## v2.23.1 (2026-12-05)
 
 - Bump actions/create-github-app-token from 3.3.0 to 3.4.0 in the github-actions group (#551)
