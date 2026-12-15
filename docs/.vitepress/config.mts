@@ -1,4 +1,27 @@
+import { createHash } from "node:crypto";
 import { defineConfig } from "vitepress";
+
+// VitePressがページに直接埋め込むスクリプトのid。
+// これらだけをハッシュで許可し、ほかのインラインスクリプト (アクセス解析のスニペットなど) は実行させない。
+const allowedInlineScriptIds = ["check-dark-mode", "check-mac-os"];
+
+const contentSecurityPolicy = (html: string, page: string): string => {
+  const hashes = allowedInlineScriptIds.map((id) => {
+    const match = html.match(new RegExp(`<script id="${id}">([\\s\\S]*?)</script>`));
+    if (!match) {
+      throw new Error(`${page}: インラインスクリプト ${id} が見つからないのでCSPを作れません`);
+    }
+    return `'sha256-${createHash("sha256").update(match[1]).digest("base64")}'`;
+  });
+  return [
+    "default-src 'self'",
+    `script-src 'self' ${hashes.join(" ")}`,
+    // コードブロックなどでstyle属性が使われている
+    "style-src 'self' 'unsafe-inline'",
+    // アイコンはCSSの中にdata: URLのSVGとして埋め込まれている
+    "img-src 'self' data:",
+  ].join("; ");
+};
 
 export default defineConfig({
   lang: "ja-JP",
@@ -9,6 +32,16 @@ export default defineConfig({
   head: [
     ["link", { rel: "icon", type: "image/png", href: "/macSKK/favicon.png" }],
   ],
+
+  // CSPのmetaタグはそれより後に出てくる要素にしか効かないので、headの先頭 (charsetの直後) に置く
+  transformHtml(html, id) {
+    const charset = '<meta charset="utf-8">';
+    if (!html.includes(charset)) {
+      throw new Error(`${id}: CSPを入れる位置が見つかりません`);
+    }
+    const csp = `<meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(html, id)}">`;
+    return html.replace(charset, `${charset}\n    ${csp}`);
+  },
 
   themeConfig: {
     logo: "/icon.png",
