@@ -138,73 +138,73 @@ final class SettingsViewModel: ObservableObject {
     /// 選択しているキー配列
     @Published var selectedInputSourceId: InputSource.ID
     /// 注釈を表示するかどうか
-    @Published var showAnnotation: Bool = true
+    @Published var showAnnotation: Bool = SettingsDefaults.showAnnotation
     /// インラインで表示する変換候補の数。
-    @Published var inlineCandidateCount: Int = 3
+    @Published var inlineCandidateCount: Int = SettingsDefaults.inlineCandidateCount
     /// 変換候補パネルに一度に表示する変換候補の数
-    @Published var displayCandidateCount: Int = 9
+    @Published var displayCandidateCount: Int = SettingsDefaults.displayCandidateCount
     /// 変換候補のフォントサイズ
-    @Published var candidatesFontSize: Int = 13
+    @Published var candidatesFontSize: Int = SettingsDefaults.candidatesFontSize
     /// 変換候補のフォントファミリー名。空文字列のときはSystem Font
-    @Published var candidatesFontFamily: FontFamily.ID = ""
+    @Published var candidatesFontFamily: FontFamily.ID = SettingsDefaults.candidatesFontFamily
     /// 変換候補の背景色をカスタマイズするか
-    @Published var overridesCandidatesBackgroundColor: Bool = false
+    @Published var overridesCandidatesBackgroundColor: Bool = SettingsDefaults.overridesCandidatesBackgroundColor
     /// 変換候補の背景色
-    @Published var candidatesBackgroundColor: Color = .white
+    @Published var candidatesBackgroundColor: Color = ColorEncoding.decode(SettingsDefaults.candidatesBackgroundColor)!
     // 注釈候補のフォントファミリー名。空文字列のときはSystem Font
-    @Published var annotationFontFamily: FontFamily.ID = ""
+    @Published var annotationFontFamily: FontFamily.ID = SettingsDefaults.annotationFontFamily
     /// 注釈のフォントサイズ
-    @Published var annotationFontSize: Int = 13
+    @Published var annotationFontSize: Int = SettingsDefaults.annotationFontSize
     /// 注釈の背景色をカスタマイズするか
-    @Published var overridesAnnotationBackgroundColor: Bool = false
+    @Published var overridesAnnotationBackgroundColor: Bool = SettingsDefaults.overridesAnnotationBackgroundColor
     /// 注釈の背景色
-    @Published var annotationBackgroundColor: Color = .white
+    @Published var annotationBackgroundColor: Color = ColorEncoding.decode(SettingsDefaults.annotationBackgroundColor)!
     /// ワークアラウンドが設定されたアプリケーション
-    @Published var workaroundApplications: [WorkaroundApplication] = []
+    @Published var workaroundApplications: [WorkaroundApplication] = SettingsDefaults.workarounds
     /// skkserv辞書設定
     @Published var skkservDictSetting: SKKServDictSetting
     /// 変換候補パネルで表示されている候補を決定するキーの集合
-    @Published var selectCandidateKeys: String = SelectCandidateKeys.default
+    @Published var selectCandidateKeys: String = SettingsDefaults.selectCandidateKeys
     /// 一般辞書を補完で検索するか？
-    @Published var findCompletionFromAllDicts: Bool = false
+    @Published var findCompletionFromAllDicts: Bool = SettingsDefaults.findCompletionFromAllDicts
     /// 利用可能なキーバインディングのセットの種類
-    @Published var keyBindingSets: [KeyBindingSet] = [KeyBindingSet.defaultKeyBindingSet]
+    @Published var keyBindingSets: [KeyBindingSet] = [KeyBindingSet.defaultKeyBindingSet] + SettingsDefaults.keyBindingSets
     /// 現在選択中のキーバインディングのセット
-    @Published var selectedKeyBindingSet: KeyBindingSet = KeyBindingSet.defaultKeyBindingSet
+    @Published var selectedKeyBindingSet: KeyBindingSet = SettingsDefaults.selectedKeyBindingSet
     /// Enterキーで変換候補の確定だけでなく改行も行うかどうか
-    @Published var enterNewLine: Bool = false
+    @Published var enterNewLine: Bool = SettingsDefaults.enterNewLine
     /// 補完を表示するかどうか
-    @Published var showCompletion: Bool = true
+    @Published var showCompletion: Bool = SettingsDefaults.showCompletion
     /// 変換候補の補完を表示するかどうか。例えば "ほか" まで入力したときに "補完" と表示するか
-    @Published var showCandidateForCompletion: Bool = true
+    @Published var showCandidateForCompletion: Bool = SettingsDefaults.showCandidateForCompletion
     /// ピリオドで補完候補の最初の要素で確定するか
-    @Published var fixedCompletionByPeriod: Bool = true
-    @Published var systemDict: SystemDict.Kind = .daijirin
-    @Published var selectingBackspace: SelectingBackspace = .default
-    @Published var period: Punctuation.Period = Punctuation.default.period
-    @Published var comma: Punctuation.Comma = Punctuation.default.comma
+    @Published var fixedCompletionByPeriod: Bool = SettingsDefaults.fixedCompletionByPeriod
+    @Published var systemDict: SystemDict.Kind = SettingsDefaults.systemDict
+    @Published var selectingBackspace: SelectingBackspace = SettingsDefaults.selectingBackspace
+    @Published var period: Punctuation.Period = SettingsDefaults.punctuation.period
+    @Published var comma: Punctuation.Comma = SettingsDefaults.punctuation.comma
     /// プライベートモード時に変換候補にユーザー辞書を無視するかどうか
-    @Published var ignoreUserDictInPrivateMode: Bool = false
+    @Published var ignoreUserDictInPrivateMode: Bool = SettingsDefaults.ignoreUserDictInPrivateMode
     /// 入力モードのモーダルを表示するかどうか
-    @Published var showInputIconModal: Bool = true
+    @Published var showInputIconModal: Bool = SettingsDefaults.showInputModePanel
     /// ▽と▼を表示するか
-    @Published var showMarkedTextMarker: Bool = true
+    @Published var showMarkedTextMarker: Bool = SettingsDefaults.showsMarkedTextMarker
     /// 変換候補リストの表示方向
-    @Published var candidateListDirection: CandidateListDirection = .vertical
+    @Published var candidateListDirection: CandidateListDirection = SettingsDefaults.candidateListDirection
     /// 日時変換の読みリスト
-    @Published var dateYomis: [DateConversion.Yomi] = []
+    @Published var dateYomis: [DateConversion.Yomi] = SettingsDefaults.dateYomis
     /// 日時変換の変換後のリスト。DateTimeFormatter.dateFormat互換形式。
     /// 和暦・西暦の選択用にLocaleも選択可能。曜日のためにCalendarも選択可能。
     /// 現在は localeは `"ja_JP"`, calendarは `Calender(identifier: .japanese)` 固定。
-    @Published var dateConversions: [DateConversion] = []
+    @Published var dateConversions: [DateConversion] = SettingsDefaults.dateConversions
     /// qキーでカタカナで確定した場合に辞書に登録するか
-    @Published var registerKatakana: Bool = false
+    @Published var registerKatakana: Bool = SettingsDefaults.registerKatakana
     /// 単語登録中に先頭のスペースを無視するか
-    @Published var ignoreLeadingSpacesWhenRegistering: Bool = true
+    @Published var ignoreLeadingSpacesWhenRegistering: Bool = SettingsDefaults.ignoreLeadingSpacesWhenRegistering
     /// 単語登録中に空文字列で前候補キーもしくはバックスペースキーで候補選択に戻るか
-    @Published var backToSelectingFromRegistering: Bool = false
+    @Published var backToSelectingFromRegistering: Bool = SettingsDefaults.backToSelectingFromRegistering
     /// 辞書登録時にタブキーで読みの文字列を補完するか
-    @Published var yomiCompletionByTabInRegistering: Bool = false
+    @Published var yomiCompletionByTabInRegistering: Bool = SettingsDefaults.yomiCompletionByTabInRegistering
     /// 利用可能なフォントファミリー
     @Published var availableFontFamilies: [FontFamily] = []
     /// 利用可能なローマ字かな変換ルール
@@ -212,11 +212,11 @@ final class SettingsViewModel: ObservableObject {
     /// 選択中のローマ字かな変換ルール。空文字列のときはデフォルト
     @Published var selectedKanaRule: Romaji.ID
     /// 入力モードごとの色セット
-    @Published var inputModeColorSets: [InputMode: InputModeColorSet] = Dictionary(uniqueKeysWithValues: InputMode.allCases.map { ($0, .defaultColorSet) })
+    @Published var inputModeColorSets: [InputMode: InputModeColorSet] = SettingsDefaults.inputModeColorSets
     /// skkservへの接続エラーが何回連続したら自動無効化するか
-    @Published var skkservAutoDisableThreshold: Int = 3
+    @Published var skkservAutoDisableThreshold: Int = SettingsDefaults.skkservAutoDisableThreshold
     /// 読み入力から候補選択に切り替わるまでの時間 (ミリ秒)。最小100、最大1000、100単位
-    @Published var completionConfirmationTimeLimit: Int = 500
+    @Published var completionConfirmationTimeLimit: Int = SettingsDefaults.completionConfirmationTimeLimit
     /// 設定をiCloudで他のMacと同期するかどうか
     @Published var syncSettingsWithiCloud: Bool
     /// iCloudで同期する設定のカテゴリ。この選択自体は同期しない。
@@ -258,6 +258,7 @@ final class SettingsViewModel: ObservableObject {
         self.dictionariesDirectoryUrl = dictionariesDirectoryUrl
         self.notifyRemoteSettingsApplied = notifyRemoteSettingsApplied
         self.notifyRemoteUserDictApplied = notifyRemoteUserDictApplied
+        // loadValue(forKey:)を呼ぶ前に、初期値を持たないプロパティを初期化しておく
         if let selectedInputSourceId = UserDefaults.app.string(forKey: UserDefaultsKeys.selectedInputSource) {
             self.selectedInputSourceId = selectedInputSourceId
         } else {
@@ -276,7 +277,8 @@ final class SettingsViewModel: ObservableObject {
         for key in SettingsSync.allSyncedKeys {
             loadValue(forKey: key)
         }
-        // 背景色をデコードできないときは上書きしない
+        // 背景色をデコードできないときは上書きしない。
+        // overridesCandidatesBackgroundColorなどもloadValue(forKey:)で読み込まれるので、すべての設定を読み込んだあとに行う
         if UserDefaults.app.string(forKey: UserDefaultsKeys.candidatesBackgroundColor).flatMap(ColorEncoding.decode) == nil {
             logger.error("設定candidatesBackgroundColorをデコードできません")
             overridesCandidatesBackgroundColor = false
@@ -1195,15 +1197,6 @@ final class SettingsViewModel: ObservableObject {
             responseEncoding: .japaneseEUC,
             saveToUserDict: true,
             enableCompletion: false)
-        dateYomis = [
-            DateConversion.Yomi(yomi: "today", relative: .now),
-            DateConversion.Yomi(yomi: "tomorrow", relative: .tomorrow),
-            DateConversion.Yomi(yomi: "yesterday", relative: .yesterday),
-        ]
-        dateConversions = [
-            DateConversion(format: "yyyy-MM-dd", locale: .enUS, calendar: .gregorian),
-            DateConversion(format: "Gy年M月d日(E)", locale: .jaJP, calendar: .japanese),
-        ]
         selectedKanaRule = ""
         syncSettingsWithiCloud = false
         syncedSettingsCategories = Set(SettingsSync.Category.allCases)
