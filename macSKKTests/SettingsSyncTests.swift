@@ -188,6 +188,40 @@ final class SettingsSyncTests: XCTestCase {
         XCTAssertEqual(Global.selectCandidateKeys, Array(SelectCandidateKeys.default))
     }
 
+    /// 選択中のキーバインドのセットを削除すると、ひとつ前のセットが選ばれて使われること
+    func testDeleteSelectedKeyBindingSet() {
+        let preserved = preserveUserDefaults()
+        defer { restoreUserDefaults(preserved) }
+
+        let keyBindingSets = ["A", "B", "C"].map { KeyBindingSet(id: $0, values: KeyBinding.defaultKeyBindingSettings) }
+        UserDefaults.app.set(keyBindingSets.map { $0.encode() }, forKey: UserDefaultsKeys.keyBindingSets)
+        UserDefaults.app.set("A", forKey: UserDefaultsKeys.selectedKeyBindingSetId)
+        let settingsViewModel = makeSettingsViewModel(store: FakeKeyValueStore(), categories: nil)
+        XCTAssertEqual(Global.keyBinding.id, "A")
+
+        // 起動時とは別のセットを選んでから削除する
+        settingsViewModel.selectedKeyBindingSet = settingsViewModel.keyBindingSets.first { $0.id == "C" }!
+        settingsViewModel.deleteSelectedKeyBindingSet()
+
+        XCTAssertEqual(settingsViewModel.keyBindingSets.map(\.id), [KeyBindingSet.defaultId, "A", "B"])
+        XCTAssertEqual(settingsViewModel.selectedKeyBindingSet.id, "B")
+        XCTAssertEqual(Global.keyBinding.id, "B")
+    }
+
+    /// デフォルトのキーバインドのセットは削除できないこと
+    func testDeleteSelectedKeyBindingSetIgnoresDefault() {
+        let preserved = preserveUserDefaults()
+        defer { restoreUserDefaults(preserved) }
+
+        UserDefaults.app.removeObject(forKey: UserDefaultsKeys.keyBindingSets)
+        UserDefaults.app.removeObject(forKey: UserDefaultsKeys.selectedKeyBindingSetId)
+        let settingsViewModel = makeSettingsViewModel(store: FakeKeyValueStore(), categories: nil)
+        settingsViewModel.deleteSelectedKeyBindingSet()
+
+        XCTAssertEqual(settingsViewModel.keyBindingSets.map(\.id), [KeyBindingSet.defaultId])
+        XCTAssertEqual(settingsViewModel.selectedKeyBindingSet.id, KeyBindingSet.defaultId)
+    }
+
     /// 保存されていた選択キーが不正なときは起動時にデフォルト値になること
     func testInvalidSelectCandidateKeysInUserDefaultsFallsBackToDefault() {
         let preserved = preserveUserDefaults()

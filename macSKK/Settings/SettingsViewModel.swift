@@ -1501,6 +1501,19 @@ final class SettingsViewModel: ObservableObject {
         }
     }
 
+    /// 選択中のKeyBindingSetを削除して、ひとつ前のKeyBindingSetを選択する
+    func deleteSelectedKeyBindingSet() {
+        guard selectedKeyBindingSet.canDelete, let index = keyBindingSets.firstIndex(where: { $0.id == selectedKeyBindingSet.id }), index > 0 else {
+            logger.error("キーバインドのセット \"\(self.selectedKeyBindingSet.id, privacy: .public)\" を削除できません")
+            return
+        }
+        logger.log("キーバインドのセット \"\(self.selectedKeyBindingSet.id, privacy: .public)\" を削除しました")
+        // keyBindingSetsのsinkが起動時に選んでいたセットをGlobal.keyBindingに入れてしまうので、
+        // 削除してから選び直してselectedKeyBindingSetのsinkで上書きする
+        keyBindingSets.remove(at: index)
+        selectedKeyBindingSet = keyBindingSets[index - 1]
+    }
+
     /// 利用可能なキー配列を読み込む
     func loadInputSources() {
         if let inputSources = InputSource.fetch() {
