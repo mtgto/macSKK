@@ -211,6 +211,7 @@
 		CEE3717529653112000DB2C3 /* SoftwareUpdateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE3717429653112000DB2C3 /* SoftwareUpdateView.swift */; };
 		CEE748822FA6388A00818B33 /* MarkedTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE748812FA6388A00818B33 /* MarkedTextTests.swift */; };
 		CEE9FA66309A0CE900267A6D /* FileCoordinator+Utilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE9FA65309A0CE700267A6D /* FileCoordinator+Utilities.swift */; };
+		CEECB2CD30D80EFF00ABD852 /* SettingsDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEECB2CC30D80EFD00ABD852 /* SettingsDefaults.swift */; };
 		CEF03F7F2C69AA8F009B05B2 /* SKK-JISYO.broken.json in Resources */ = {isa = PBXBuildFile; fileRef = CEF03F7E2C69AA8F009B05B2 /* SKK-JISYO.broken.json */; };
 		CEF0823629685C0800646366 /* StateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF0823529685C0800646366 /* StateTests.swift */; };
 		CEF0823A296BCDB000646366 /* InputModePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF08239296BCDB000646366 /* InputModePanel.swift */; };
@@ -465,6 +466,7 @@
 		CEE3717429653112000DB2C3 /* SoftwareUpdateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoftwareUpdateView.swift; sourceTree = "<group>"; };
 		CEE748812FA6388A00818B33 /* MarkedTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkedTextTests.swift; sourceTree = "<group>"; };
 		CEE9FA65309A0CE700267A6D /* FileCoordinator+Utilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FileCoordinator+Utilities.swift"; sourceTree = "<group>"; };
+		CEECB2CC30D80EFD00ABD852 /* SettingsDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsDefaults.swift; sourceTree = "<group>"; };
 		CEF03F7E2C69AA8F009B05B2 /* SKK-JISYO.broken.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "SKK-JISYO.broken.json"; sourceTree = "<group>"; };
 		CEF0823529685C0800646366 /* StateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateTests.swift; sourceTree = "<group>"; };
 		CEF08239296BCDB000646366 /* InputModePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputModePanel.swift; sourceTree = "<group>"; };
@@ -807,6 +809,7 @@
 			isa = PBXGroup;
 			children = (
 				CED7CA5A2A83DE7F004EF988 /* SettingsViewModel.swift */,
+				CEECB2CC30D80EFD00ABD852 /* SettingsDefaults.swift */,
 				CEA253972E23AB7600618E64 /* DictSetting.swift */,
 				CE420WAP2F00000100000001 /* WorkaroundApplication.swift */,
 				CEA253952E2290AC00618E64 /* SKKServDictSetting.swift */,
@@ -1226,6 +1229,7 @@
 				CEADA44F2B1357090026E2BD /* GeneralView.swift in Sources */,
 				CE84A3DC2957174D009394C4 /* State.swift in Sources */,
 				CE496C8C2B43968A001C623C /* LogView.swift in Sources */,
+				CEECB2CD30D80EFF00ABD852 /* SettingsDefaults.swift in Sources */,
 				CEA602AA2F02C6FD00E605F2 /* CandidateWindowSettingsView.swift in Sources */,
 				CEA253962E2290AC00618E64 /* SKKServDictSetting.swift in Sources */,
 				CECC65122F3F4357002B07F4 /* InputModeSettingsView.swift in Sources */,
