@@ -49,7 +49,7 @@ struct macSKKApp: App {
 
     init() {
         // 環境設定の初期値をSettingsViewModelより先に行う
-        Self.setupUserDefaults()
+        UserDefaults.app.register(defaults: SettingsDefaults.dictionary)
         Self.migrateUserDefaults()
         do {
             dictionariesDirectoryUrl = try FileManager.default.url(
@@ -197,10 +197,6 @@ struct macSKKApp: App {
             UserDefaults.app.set(oldValue != "never", forKey: UserDefaultsKeys.showsMarkedTextMarker)
             UserDefaults.app.removeObject(forKey: "showMarkedTextMarker")
         }
-    }
-
-    private static func setupUserDefaults() {
-        UserDefaults.app.register(defaults: SettingsDefaults.dictionary)
     }
 
     // Dictionariesフォルダのファイルのうち、UserDefaultsで有効になっているものだけ読み込む
