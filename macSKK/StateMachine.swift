@@ -814,7 +814,7 @@ final class StateMachine {
         // ローマ字かな変換ルールで変換できる場合、そちらを優先する ("z " で全角スペース、"zl" で右矢印など)
         // Controlが押されているときは変換しない (s + Ctrl-a だと "さ" にはせずCtrl-aを優先する)
         // Optionが押されていても無視するようにしている (そちらのほうがうれしい人が多いかな程度の消極的理由)
-        if action.keyBind == nil && (event.modifierFlags.contains(.control) || event.modifierFlags.contains(.command)) {
+        if action.keyBind == nil && (event.modifierFlags.contains(.control) || event.modifierFlags.contains(.command) || event.modifierFlags.contains(.function)) {
             return true
         } else if let input, !event.modifierFlags.contains(.control) {
             if case .candidates(let candidateWords) = completion, let candidate = candidateWords.first, let original = candidate.original {

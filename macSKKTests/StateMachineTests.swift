@@ -282,6 +282,9 @@ final class StateMachineTests: XCTestCase {
         // Cmd-cもhandleせずfalseを返す
         ctx.step(Action(keyBind: nil, event: generateNSEvent(character: "c", characterIgnoringModifiers: "c", modifierFlags: .command)),
                  returns: false)
+        // F8もhandleせずfalseを返す
+        ctx.step(Action(keyBind: nil, event: generateNSEvent(character: "\u{F70B}", characterIgnoringModifiers: "\u{F70B}", modifierFlags: .function)),
+                 returns: false)
     }
 
     @MainActor func testHandleNormalNoAlphabetEisu() {
@@ -1481,6 +1484,8 @@ final class StateMachineTests: XCTestCase {
         ctx.step(Action(keyBind: nil, event: generateNSEvent(character: "k", characterIgnoringModifiers: "k", modifierFlags: .control)))
         // Cmd-cもhandleせずtrueを返して無視する
         ctx.step(Action(keyBind: nil, event: generateNSEvent(character: "c", characterIgnoringModifiers: "c", modifierFlags: .command)))
+        // F8もtrueを返して無視する
+        ctx.step(Action(keyBind: nil, event: generateNSEvent(character: "\u{F70B}", characterIgnoringModifiers: "\u{F70B}", modifierFlags: .function)))
     }
 
     @MainActor func testHandleComposingShiftSpace() {
@@ -1847,6 +1852,8 @@ final class StateMachineTests: XCTestCase {
         ctx.step(Action(keyBind: nil, event: generateNSEvent(character: "k", characterIgnoringModifiers: "k", modifierFlags: .control)))
         // Cmd-cも処理せずtrueを返す
         ctx.step(Action(keyBind: nil, event: generateNSEvent(character: "c", characterIgnoringModifiers: "c", modifierFlags: .command)))
+        // F8も処理せずtrueを返す
+        ctx.step(Action(keyBind: nil, event: generateNSEvent(character: "\u{F70B}", characterIgnoringModifiers: "\u{F70B}", modifierFlags: .function)))
     }
 
     @MainActor func testHandleCancelUnregisterWhileRegistering() {
