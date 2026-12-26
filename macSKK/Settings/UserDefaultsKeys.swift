@@ -5,7 +5,7 @@ import Foundation
 
 /**
  * UserDefaultsのキー。camelCaseでの命名を採用しています。
- * キーを追加するときは macSKKApp#setupUserDefaults で初期設定を設定するようにしてください。
+ * キーを追加するときは ``SettingsDefaults`` に既定値を追加してください。
  */
 struct UserDefaultsKeys {
     static let dictionaries = "dictionaries"
@@ -34,7 +34,6 @@ struct UserDefaultsKeys {
     // SKK辞書サーバーへの接続設定
     static let skkservClient = "skkserv"
     // 選択候補パネルから決定するショートカットキー。
-    // 初期値は "123456789"。
     static let selectCandidateKeys = "selectCandidateKeys"
     static let findCompletionFromAllDicts = "findCompletionFromAllDicts"
     // 選択中のキーバインド設定ID
